@@ -10,7 +10,6 @@ import Hero from './components/hero/Hero';
 import About from './components/About';
 import Sunrise from './components/Sunrise';
 import Merch from './components/Merch';
-import Play from './components/Play';
 import Contact from './components/Contact';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -53,7 +52,6 @@ export default function App() {
         <About />
         <Sunrise />
         <Merch />
-        <Play />
       </main>
       <Contact />
     </>

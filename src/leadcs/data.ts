@@ -51,7 +51,6 @@ export const NAV = [
   { id: 'about', label: 'About' },
   { id: 'team', label: 'Conference Team' },
   { id: 'merch', label: 'Merch' },
-  { id: 'play', label: 'Play' },
   { id: 'contact', label: 'Contact' },
 ] as const;
 
