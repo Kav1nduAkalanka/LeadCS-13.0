@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import gsap from 'gsap';
+import DesertPanorama from './DesertPanorama';
 import { SITE } from '../../data';
 import { isFinePointer, prefersReducedMotion, scrollToTarget, seeded } from '../../lib/motion';
 import { useMagnetic } from '../../hooks/useMagnetic';
@@ -56,9 +57,7 @@ export default function Hero() {
 
     const ctx = gsap.context(() => {
       if (reduce) return;
-      if (hasCustomArt) {
-        gsap.fromTo('[data-hero-art]', { opacity: 0.9 }, { opacity: 1, duration: 1.4, ease: 'expo.out' });
-      } else {
+      if (!hasCustomArt) {
         gsap.from('[data-rise]', {
           yPercent: (_i: number, t: HTMLElement) => Number(t.dataset.rise),
           duration: 2.2,
@@ -73,9 +72,7 @@ export default function Hero() {
       gsap.from('[data-hero-fade]', { opacity: 0, y: 18, duration: 1.2, ease: 'power3.out', stagger: 0.15, delay: 1.05 });
 
       const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: true } });
-      if (hasCustomArt) {
-        tl.to('[data-hero-art]', { yPercent: 10, ease: 'none' }, 0);
-      } else {
+      if (!hasCustomArt) {
         el.querySelectorAll<HTMLElement>('[data-scroll-depth]').forEach((layer) => {
           const f = Number(layer.dataset.scrollDepth);
           tl.to(layer, { y: () => -window.innerHeight * f, ease: 'none' }, 0);
@@ -128,12 +125,7 @@ export default function Hero() {
     <section id="home" ref={root} aria-label={`${SITE.name} ${SITE.edition}`} className="relative h-[100svh] min-h-[620px] overflow-hidden bg-night">
       {SITE.heroBgSrc ? (
         <>
-          <img
-            data-hero-art
-            src={SITE.heroBgSrc}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-bottom will-change-transform"
-          />
+          <DesertPanorama src={SITE.heroBgSrc} />
           {/* Seamless top readability veil + bottom #120c08 melt into Chapter I */}
           <div
             aria-hidden="true"

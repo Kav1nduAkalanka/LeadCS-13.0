@@ -69,7 +69,7 @@ export default function Cursor() {
   const labelled = mode === 'play' || mode === 'pause' || mode === 'view' || mode === 'drag';
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[200]" style={{ opacity: visible ? 1 : 0, transition: 'opacity .25s' }}>
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[400]" style={{ opacity: visible ? 1 : 0, transition: 'opacity .25s' }}>
       <div ref={wrap} className="absolute left-0 top-0 will-change-transform">
         <div className="-translate-x-1/2 -translate-y-1/2">
           <div

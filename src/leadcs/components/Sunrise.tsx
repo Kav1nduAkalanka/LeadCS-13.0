@@ -17,12 +17,11 @@ export default function Sunrise() {
     return () => ctx.revert();
   }, []);
 
-  const [ps, pl] = pyramid(1180, 690, 300, 150, 'left');
-  const [ps2, pl2] = pyramid(1390, 694, 180, 88, 'left');
+  const [ps, pl] = pyramid(1180, 784, 370, 244, 'left');
+  const [ps2, pl2] = pyramid(1390, 764, 235, 158, 'left');
   return (
     <div
       ref={ref}
-      aria-hidden="true"
       className="relative -mt-px h-[85svh] min-h-[480px] overflow-hidden"
       style={{ background: 'linear-gradient(180deg,#120c08 0%,#34160b 18%,#7a3115 40%,#c45924 60%,#e5903f 75%,#f3c474 88%,#f2e6cc 100%)' }}
     >
@@ -32,7 +31,7 @@ export default function Sunrise() {
           As the sun rises, the kingdom awakens.
         </p>
       </div>
-      <div data-dawn-sun className="absolute inset-0">
+      <div aria-hidden="true" data-dawn-sun className="absolute inset-0">
         <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="h-full w-full">
           <defs>
             <radialGradient id="d-glow" cx="800" cy="700" r="520" gradientUnits="userSpaceOnUse">
@@ -45,23 +44,23 @@ export default function Sunrise() {
           <circle cx="800" cy="700" r="130" fill="#FFF7DF" />
         </svg>
       </div>
-      <div data-dawn-back className="absolute inset-0">
+      <div aria-hidden="true" data-dawn-back className="absolute inset-0">
         <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" className="h-full w-full overflow-visible">
-          <g fill="#DFBD8C">
-            <path d={ps} />
-            <path d={ps2} />
-            {palm(300, 742, 150, -10).map((d, i) => (
+          <g className="dawn-pyramids">
+            <path d={ps2} fill="#DFBD8C" />
+            <path d={pl2} fill="#EED6B0" />
+            <path d={ps} fill="#DFBD8C" />
+            <path d={pl} fill="#EED6B0" />
+          </g>
+          <g className="dawn-palms" fill="#DFBD8C">
+            {palm(300, 765, 173, -10).map((d, i) => (
               <path key={i} d={d} />
             ))}
-            {palm(380, 748, 110, 8).map((d, i) => (
+            {palm(380, 772, 134, 8).map((d, i) => (
               <path key={`b${i}`} d={d} />
             ))}
-            <path d={ridge([[-200, 760], [200, 738], [600, 770], [900, 748], [1300, 700], [1800, 720]])} />
           </g>
-          <g fill="#EED6B0">
-            <path d={pl} />
-            <path d={pl2} />
-          </g>
+          <path d={ridge([[-200, 760], [200, 738], [600, 770], [900, 748], [1300, 700], [1800, 720]])} fill="#DFBD8C" />
           <path d={ridge([[-200, 820], [260, 800], [700, 846], [1100, 818], [1500, 790], [1800, 810]])} fill="#F2E6CC" />
         </svg>
       </div>

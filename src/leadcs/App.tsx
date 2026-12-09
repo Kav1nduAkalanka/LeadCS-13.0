@@ -9,6 +9,7 @@ import Navbar from './components/Navbar';
 import Hero from './components/hero/Hero';
 import About from './components/About';
 import Sunrise from './components/Sunrise';
+import PhotoSlideshow from './components/PhotoSlideshow';
 import Merch from './components/Merch';
 import Contact from './components/Contact';
 
@@ -51,6 +52,7 @@ export default function App() {
         <Hero />
         <About />
         <Sunrise />
+        <PhotoSlideshow />
         <Merch />
       </main>
       <Contact />
