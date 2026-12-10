@@ -105,3 +105,14 @@ export const MERCH: MerchItem[] = [
   { name: 'Cartouche Tote', kind: 'tote', price: 'LKR —', color: '#d4b483', altColor: '#b63b24', note: 'Two colourways' },
   { name: 'Sun Disk Cap', kind: 'cap', price: 'LKR —', color: '#b63b24', altColor: '#1e140d', note: 'Embroidered emblem' },
 ];
+
+/* ---------- Intro film (scroll-driven vector movie at the top of the page) ---------- */
+export const FILM = {
+  /** Shown during the dawn reveal: "<presenter> presents". */
+  presenter: 'AIESEC in Colombo South',
+  /** Night-scene narration, shown one after another before the sandstorm. */
+  narration: [
+    'Five thousand years ago, on the banks of the Nile, a people raised monuments that still outlast the sand.',
+    'Not by the strength of one — but by thousands, moving as one.',
+  ],
+};

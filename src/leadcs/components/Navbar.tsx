@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight } from 'lucide-react';
 import { NAV, SITE } from '../data';
+import { isMusicOn, pauseMusic, toggleMusic } from '../lib/audio';
 import { prefersReducedMotion, scrollToTarget } from '../lib/motion';
 import Logo from './Logo';
 
@@ -90,7 +91,6 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
   const [musicOn, setMusicOn] = useState(false);
 
   const clusterRef = useRef<HTMLDivElement>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -175,28 +175,14 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
   }, [open]);
 
   useEffect(() => {
+    setMusicOn(isMusicOn());
+    const onAudio = (e: Event) => setMusicOn(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener('leadcs:audio', onAudio);
     return () => {
-      audioRef.current?.pause();
-      audioRef.current = null;
+      window.removeEventListener('leadcs:audio', onAudio);
+      pauseMusic();
     };
   }, []);
-
-  const toggleMusic = () => {
-    if (!SITE.ambientAudioSrc) return;
-    if (!audioRef.current) {
-      const a = new Audio(SITE.ambientAudioSrc);
-      a.loop = true;
-      a.volume = 0.45;
-      audioRef.current = a;
-    }
-    const a = audioRef.current;
-    if (musicOn) {
-      a.pause();
-      setMusicOn(false);
-    } else {
-      a.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false));
-    }
-  };
 
   const hrefFor = (id: string) => {
     if (id === 'team') return '/team.html';
@@ -219,7 +205,7 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
   };
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+    <header data-site-nav className="pointer-events-none fixed inset-x-0 top-0 z-50 transition-opacity duration-700">
       <nav aria-label="Primary" className="flex h-20 w-full items-center justify-between px-5 md:h-24 md:px-10 lg:px-12">
         {/* Brand Logo */}
         <a

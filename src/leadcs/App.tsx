@@ -6,7 +6,8 @@ import { prefersReducedMotion, setLenis } from './lib/motion';
 import Cursor from './components/Cursor';
 import ScrollProgress from './components/ScrollProgress';
 import Navbar from './components/Navbar';
-import Hero from './components/hero/Hero';
+import Film from './components/film/Film';
+import Loader from './components/film/Loader';
 import About from './components/About';
 import Sunrise from './components/Sunrise';
 import PhotoSlideshow from './components/PhotoSlideshow';
@@ -45,11 +46,12 @@ export default function App() {
       <a href="#main" className="sr-only z-[300] rounded-full bg-gold px-4 py-2 text-night focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         Skip to content
       </a>
+      <Loader />
       <Cursor />
       <ScrollProgress />
       <Navbar />
       <main id="main">
-        <Hero />
+        <Film />
         <About />
         <Sunrise />
         <PhotoSlideshow />
