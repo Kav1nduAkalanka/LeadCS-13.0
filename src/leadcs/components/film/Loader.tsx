@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { FILM, SITE } from '../../data';
 import { playMusic } from '../../lib/audio';
 import { getLenis, prefersReducedMotion } from '../../lib/motion';
+import { introReady } from '../../lib/ready';
 
 const PETALS = 28;
 const R = 86;
@@ -26,7 +27,8 @@ export default function Loader() {
     let loaded = false;
     const done = () => (loaded = true);
     const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => window.addEventListener('load', r, { once: true }));
-    Promise.all([pageLoaded, document.fonts?.ready ?? Promise.resolve()]).then(done);
+    const intro = Promise.race([introReady, new Promise((r) => setTimeout(r, 20000))]);
+    Promise.all([pageLoaded, document.fonts?.ready ?? Promise.resolve(), intro]).then(done);
     const t0 = performance.now();
     const minMs = prefersReducedMotion() ? 200 : 1800;
     let v = 0;

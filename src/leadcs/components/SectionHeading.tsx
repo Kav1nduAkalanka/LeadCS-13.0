@@ -18,17 +18,17 @@ export default function SectionHeading({ eyebrow, title, intro, tone = 'dark', a
     const ctx = gsap.context(() => {
       gsap.from('[data-line]', {
         yPercent: 110,
-        duration: 1.2,
+        duration: 1.4,
         ease: 'expo.out',
-        stagger: 0.08,
+        stagger: 0.1,
         scrollTrigger: { trigger: ref.current, start: 'top 82%' },
       });
       gsap.from('[data-fade]', {
         opacity: 0,
         y: 18,
-        duration: 1,
-        ease: 'power3.out',
-        delay: 0.25,
+        duration: 1.6,
+        ease: 'expo.out',
+        delay: 0.3,
         scrollTrigger: { trigger: ref.current, start: 'top 82%' },
       });
     }, ref);
@@ -36,16 +36,16 @@ export default function SectionHeading({ eyebrow, title, intro, tone = 'dark', a
   }, []);
 
   const fg = tone === 'dark' ? 'text-ink' : 'text-papyrus';
-  const muted = tone === 'dark' ? 'text-ink-muted' : 'text-papyrus/70';
-  const eyebrowColor = tone === 'dark' ? 'text-terracotta' : 'text-gold';
+  const muted = tone === 'dark' ? 'text-ink-muted' : 'text-papyrus/75';
+  const eyebrowColor = tone === 'dark' ? 'text-gold-deep' : 'text-gold';
   const words = title.split(' ');
 
   return (
     <div ref={ref} className={`${align === 'center' ? 'mx-auto text-center' : ''} max-w-4xl`}>
-      <p data-fade className={`mb-5 font-nav text-[13px] font-medium uppercase tracking-[0.28em] ${eyebrowColor}`}>
+      <p data-fade className={`eyebrow mb-6 ${eyebrowColor}`}>
         {eyebrow}
       </p>
-      <h2 className={`font-display text-[clamp(2.4rem,6vw,5rem)] font-normal uppercase leading-[1.02] tracking-[0.04em] ${fg}`} style={{ textWrap: 'balance' }}>
+      <h2 className={`font-monument text-[clamp(2.1rem,5vw,4.4rem)] font-medium uppercase leading-[1.06] tracking-[0.05em] ${fg}`} style={{ textWrap: 'balance' }}>
         {words.map((w, i) => (
           <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
             <span data-line className="inline-block">
@@ -56,7 +56,7 @@ export default function SectionHeading({ eyebrow, title, intro, tone = 'dark', a
         ))}
       </h2>
       {intro && (
-        <p data-fade className={`mt-6 max-w-2xl text-[17px] leading-relaxed md:text-lg ${muted} ${align === 'center' ? 'mx-auto' : ''}`}>
+        <p data-fade className={`mt-7 max-w-2xl text-[17px] font-light leading-[1.75] md:text-lg ${muted} ${align === 'center' ? 'mx-auto' : ''}`}>
           {intro}
         </p>
       )}

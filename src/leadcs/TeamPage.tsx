@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { ArrowLeft } from 'lucide-react';
 import { prefersReducedMotion, setLenis } from './lib/motion';
-import Cursor from './components/Cursor';
 import ScrollProgress from './components/ScrollProgress';
 import Navbar from './components/Navbar';
 import Team from './components/Team';
@@ -38,7 +37,6 @@ export default function TeamPage() {
       >
         Skip to content
       </a>
-      <Cursor />
       <ScrollProgress />
       <Navbar currentPage="team" />
       <main id="main" className="bg-papyrus pt-20 md:pt-24">

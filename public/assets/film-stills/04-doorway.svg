@@ -1,0 +1,179 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <title>The opening gate</title>
+  <g id="f-layer-dawn-sky" inkscape:groupmode="layer" inkscape:label="Dawn sky" transform="translate(800 470) scale(1.088346115189394) translate(-800 -752)">
+    <defs>
+      <linearGradient id="f-dawn-sky" x1="0" y1="0" x2="0" y2="720" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#F7ECD3" />
+        <stop offset="0.65" stop-color="#F4DCAA" />
+        <stop offset="1" stop-color="#EEBD76" />
+      </linearGradient>
+    </defs>
+    <rect x="-600" y="-600" width="2800" height="2200" fill="url(#f-dawn-sky)" />
+    <g fill="#FBF3E2" opacity="0.9">
+      <rect x="140" y="170" width="380" height="14" rx="7" />
+      <rect x="220" y="196" width="240" height="10" rx="5" />
+      <rect x="1080" y="120" width="320" height="12" rx="6" />
+      <rect x="1160" y="142" width="200" height="9" rx="4.5" />
+    </g>
+    <g fill="none" stroke="#5A2412" stroke-width="2.4" stroke-linecap="round" class="bird-flock">
+      <path class="bird" d="M1080 300 q7 -7 13 0 q6 -7 13 0" />
+      <path class="bird" d="M1116 284 q5.6000000000000005 -5.6000000000000005 10.4 0 q4.800000000000001 -5.6000000000000005 10.4 0" />
+      <path class="bird" d="M1148 308 q6.3 -6.3 11.700000000000001 0 q5.4 -6.3 11.700000000000001 0" />
+      <path class="bird" d="M1040 282 q4.55 -4.55 8.450000000000001 0 q3.9000000000000004 -4.55 8.450000000000001 0" />
+    </g>
+  </g>
+  <g id="f-layer-sun" inkscape:groupmode="layer" inkscape:label="Sun" transform="translate(800 470) scale(1.184497266447846) translate(-800 -752) translate(0 263)">
+    <circle cx="800" cy="0" r="210" fill="#F2C26C" opacity="0.32" />
+    <circle cx="800" cy="0" r="128" fill="#E9A23B" />
+  </g>
+  <g id="f-layer-distant-pyramids" inkscape:groupmode="layer" inkscape:label="Distant pyramids" transform="translate(800 470) scale(1.8869167318921574) translate(-800 -752)">
+    <g>
+      <path d="M100 660 L250 504 L274 660 Z" fill="#E2A553" />
+      <path d="M250 504 L400 660 L274 660 Z" fill="#C87A3A" />
+    </g>
+    <g>
+      <path d="M380 664 L455 586 L467 664 Z" fill="#E2A553" />
+      <path d="M455 586 L530 664 L467 664 Z" fill="#C87A3A" />
+    </g>
+    <g>
+      <path d="M1170 660 L1340 482 L1367.2 660 Z" fill="#E2A553" />
+      <path d="M1340 482 L1510 660 L1367.2 660 Z" fill="#C87A3A" />
+    </g>
+    <path d="M-300 668 C-216.7 665.0 50.0 648.7 200 650 C350.0 651.3 466.7 675.7 600 676 C733.3 676.3 866.7 652.7 1000 652 C1133.3 651.3 1250.0 672.3 1400 672 C1550.0 671.7 1816.7 653.7 1900 650 L1900 1600 L-300 1600 Z" fill="#E3AC60" />
+    <path d="M-300 716 C-206.7 712.7 93.3 695.0 260 696 C426.7 697.0 560.0 721.3 700 722 C840.0 722.7 966.7 699.7 1100 700 C1233.3 700.3 1366.7 723.3 1500 724 C1633.3 724.7 1833.3 707.3 1900 704 L1900 1600 L-300 1600 Z" fill="#D69249" />
+  </g>
+  <g id="f-layer-great-pyramid" inkscape:groupmode="layer" inkscape:label="Great pyramid" transform="translate(800 470) scale(4.1) translate(-800 -752)">
+    <defs>
+      <clipPath id="f-pyr-clip">
+        <path d="M170 800 L800 186 L1430 800 Z" />
+      </clipPath>
+      <clipPath id="f-door-clip">
+        <path d="M760 800 L768 700 L832 700 L840 800 Z" />
+      </clipPath>
+      <radialGradient id="f-door-glow" cx="800" cy="768" r="60" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFD58A" />
+        <stop offset="0.35" stop-color="#F0953A" />
+        <stop offset="1" stop-color="#F0953A" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="f-spill" x1="0" y1="800" x2="0" y2="920" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#FFE2A3" stop-opacity="0.85" />
+        <stop offset="1" stop-color="#FFE2A3" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <rect x="-3000" y="790" width="7600" height="3000" fill="#E5AA5C" />
+    <rect x="-3000" y="842" width="7600" height="3000" fill="#DB9C50" />
+    <path d="M170 800 L800 186 L868 800 Z" fill="#EAB152" />
+    <path d="M800 186 L1430 800 L868 800 Z" fill="#C9692C" />
+    <g clip-path="url(#f-pyr-clip)" stroke="#5A2412" stroke-width="2" opacity="0.13">
+      <line x1="0" y1="232" x2="1600" y2="232" />
+      <line x1="0" y1="262" x2="1600" y2="262" />
+      <line x1="0" y1="292" x2="1600" y2="292" />
+      <line x1="0" y1="322" x2="1600" y2="322" />
+      <line x1="0" y1="352" x2="1600" y2="352" />
+      <line x1="0" y1="382" x2="1600" y2="382" />
+      <line x1="0" y1="412" x2="1600" y2="412" />
+      <line x1="0" y1="442" x2="1600" y2="442" />
+      <line x1="0" y1="472" x2="1600" y2="472" />
+      <line x1="0" y1="502" x2="1600" y2="502" />
+      <line x1="0" y1="532" x2="1600" y2="532" />
+      <line x1="0" y1="562" x2="1600" y2="562" />
+      <line x1="0" y1="592" x2="1600" y2="592" />
+      <line x1="0" y1="622" x2="1600" y2="622" />
+      <line x1="0" y1="652" x2="1600" y2="652" />
+      <line x1="0" y1="682" x2="1600" y2="682" />
+      <line x1="0" y1="712" x2="1600" y2="712" />
+      <line x1="0" y1="742" x2="1600" y2="742" />
+      <line x1="0" y1="772" x2="1600" y2="772" />
+    </g>
+    <path d="M800 186 L770 216 L800 213 Z" fill="#F7D57E" />
+    <path d="M800 186 L800 213 L834 219 Z" fill="#D9953A" />
+    <path d="M716 800 L884 800 L896 812 L704 812 Z" fill="#D58C44" />
+    <path d="M704 812 L896 812 L908 824 L692 824 Z" fill="#C77B39" />
+    <path data-door-spill="true" d="M760 800 L840 800 L990 930 L610 930 Z" fill="url(#f-spill)" opacity="0.85" />
+    <path d="M728 800 L740 664 L860 664 L872 800 Z" fill="#A24E28" />
+    <rect x="718" y="648" width="164" height="22" fill="#8A3F1F" />
+    <rect x="718" y="648" width="164" height="5" fill="#E7A957" />
+    <g fill="#F2C46A">
+      <circle cx="800" cy="659" r="5" />
+      <path d="M770 659 q14 -10 25 0 q-11 10 -25 0z M830 659 q-14 -10 -25 0 q11 10 25 0z" />
+    </g>
+    <g clip-path="url(#f-door-clip)">
+      <rect x="740" y="690" width="120" height="120" fill="#1B0D06" />
+      <path d="M760 800 L840 800 L806 766 L794 766 Z" fill="#3A1D0E" />
+      <path d="M768 700 L794 758 L794 766 L760 800 Z" fill="#2A1409" />
+      <path d="M832 700 L806 758 L806 766 L840 800 Z" fill="#24110A" />
+      <circle data-door-glow="true" cx="800" cy="768" r="60" fill="url(#f-door-glow)" opacity="0.85" />
+      <g data-door-slab="true" transform="translate(0 -78)">
+        <path d="M756 804 L766 696 L834 696 L844 804 Z" fill="#B5652F" />
+        <path d="M798 696 L834 696 L844 804 L800 804 Z" fill="#A35A2A" />
+        <g fill="none" stroke="#6E2E15" stroke-width="3" stroke-linecap="round">
+          <circle cx="800" cy="726" r="8" />
+          <path d="M800 734 V770 M786 744 H814" />
+        </g>
+      </g>
+    </g>
+    <g data-door-dust="true" fill="#FBE7C0" opacity="0">
+      <circle cx="772" cy="799" r="4" data-dust-i="0" />
+      <circle cx="788" cy="796" r="5.5" data-dust-i="1" />
+      <circle cx="810" cy="797" r="5" data-dust-i="2" />
+      <circle cx="828" cy="800" r="4" data-dust-i="3" />
+      <circle cx="756" cy="803" r="3" data-dust-i="4" />
+      <circle cx="846" cy="803" r="3" data-dust-i="5" />
+    </g>
+  </g>
+  <g id="f-layer-middle-dunes" inkscape:groupmode="layer" inkscape:label="Middle dunes" transform="translate(800 470) scale(5.285486293402976) translate(-800 -752)">
+    <path d="M-600 770 C-516.7 765.3 -250.0 740.3 -100 742 C50.0 743.7 190.0 764.3 300 780 C410.0 795.7 500.0 816.0 560 836 C620.0 856.0 643.3 889.3 660 900 L660 1600 L-600 1600 Z" fill="#D0843E" />
+    <path d="M940 900 C960.0 888.3 1000.0 850.3 1060 830 C1120.0 809.7 1193.3 792.3 1300 778 C1406.7 763.7 1550.0 745.0 1700 744 C1850.0 743.0 2116.7 767.3 2200 772 L2200 1600 L940 1600 Z" fill="#C67636" />
+  </g>
+  <g id="f-layer-travellers" inkscape:groupmode="layer" inkscape:label="Travellers">
+    <g transform="translate(577 729) scale(0.96)">
+      <path d="M-5 -15H0L-4 -3H-12L-11 -5 -7 -6Z M3 -14H7L10 -6 16 -5V-2H6Z" fill="#3B180C" />
+      <path d="M-6 -37Q0 -41 6 -36L11 -14 6 -11 -9 -13Z" fill="#367675" />
+      <path d="M-6 -37 0 -35 -3 -14 -10 -12Z" fill="#713A30" />
+      <circle cx="1" cy="-43" r="6" fill="#B9774C" />
+      <path d="M-6 -44Q-7 -52 2 -51L8 -46 2 -46 -4 -41 -9 -32 -12 -33Z" fill="#3B2725" />
+      <path d="M4 -35 11 -28 18 -31 19 -28 10 -23 1 -32Z" fill="#D89B67" />
+    </g>
+    <g transform="translate(628 725) scale(0.972)">
+      <path d="M-5 -15H0L-4 -3H-12L-11 -5 -7 -6Z M3 -14H7L10 -6 16 -5V-2H6Z" fill="#3B180C" />
+      <path d="M-6 -37Q0 -41 6 -36L11 -14 6 -11 -9 -13Z" fill="#E8B243" />
+      <path d="M-6 -37 0 -35 -3 -14 -10 -12Z" fill="#713A30" />
+      <circle cx="1" cy="-43" r="6" fill="#B9774C" />
+      <path d="M-6 -44Q-7 -52 2 -51L8 -46 2 -46 -4 -41 -9 -32 -12 -33Z" fill="#3B2725" />
+      <path d="M4 -35 11 -28 18 -31 19 -28 10 -23 1 -32Z" fill="#D89B67" />
+    </g>
+    <g transform="translate(679 721) scale(0.984)">
+      <path d="M-5 -15H0L-4 -3H-12L-11 -5 -7 -6Z M3 -14H7L10 -6 16 -5V-2H6Z" fill="#3B180C" />
+      <path d="M-6 -37Q0 -41 6 -36L11 -14 6 -11 -9 -13Z" fill="#864947" />
+      <path d="M-6 -37 0 -35 -3 -14 -10 -12Z" fill="#713A30" />
+      <circle cx="1" cy="-43" r="6" fill="#B9774C" />
+      <path d="M-6 -44Q-7 -52 2 -51L8 -46 2 -46 -4 -41 -9 -32 -12 -33Z" fill="#3B2725" />
+      <path d="M4 -35 11 -28 18 -31 19 -28 10 -23 1 -32Z" fill="#D89B67" />
+    </g>
+    <g transform="translate(730 717) scale(0.996)">
+      <path d="M-5 -15H0L-4 -3H-12L-11 -5 -7 -6Z M3 -14H7L10 -6 16 -5V-2H6Z" fill="#3B180C" />
+      <path d="M-6 -37Q0 -41 6 -36L11 -14 6 -11 -9 -13Z" fill="#367675" />
+      <path d="M-6 -37 0 -35 -3 -14 -10 -12Z" fill="#713A30" />
+      <circle cx="1" cy="-43" r="6" fill="#B9774C" />
+      <path d="M-6 -44Q-7 -52 2 -51L8 -46 2 -46 -4 -41 -9 -32 -12 -33Z" fill="#3B2725" />
+      <path d="M4 -35 11 -28 18 -31 19 -28 10 -23 1 -32Z" fill="#D89B67" />
+    </g>
+    <g transform="translate(781 721) scale(1.008)">
+      <path d="M-5 -15H0L-4 -3H-12L-11 -5 -7 -6Z M3 -14H7L10 -6 16 -5V-2H6Z" fill="#3B180C" />
+      <path d="M-6 -37Q0 -41 6 -36L11 -14 6 -11 -9 -13Z" fill="#E8B243" />
+      <path d="M-6 -37 0 -35 -3 -14 -10 -12Z" fill="#713A30" />
+      <circle cx="1" cy="-43" r="6" fill="#B9774C" />
+      <path d="M-6 -44Q-7 -52 2 -51L8 -46 2 -46 -4 -41 -9 -32 -12 -33Z" fill="#3B2725" />
+      <path d="M4 -35 11 -28 18 -31 19 -28 10 -23 1 -32Z" fill="#D89B67" />
+    </g>
+    <g transform="translate(832 725) scale(1.02)">
+      <path d="M-5 -15H0L-4 -3H-12L-11 -5 -7 -6Z M3 -14H7L10 -6 16 -5V-2H6Z" fill="#3B180C" />
+      <path d="M-6 -37Q0 -41 6 -36L11 -14 6 -11 -9 -13Z" fill="#864947" />
+      <path d="M-6 -37 0 -35 -3 -14 -10 -12Z" fill="#713A30" />
+      <circle cx="1" cy="-43" r="6" fill="#B9774C" />
+      <path d="M-6 -44Q-7 -52 2 -51L8 -46 2 -46 -4 -41 -9 -32 -12 -33Z" fill="#3B2725" />
+      <path d="M4 -35 11 -28 18 -31 19 -28 10 -23 1 -32Z" fill="#D89B67" />
+    </g>
+  </g>
+</svg>

@@ -10,6 +10,9 @@ export const SITE = {
   dates: 'Feb 13 & 14',
   tagline: 'Not one shall wear the crown alone',
 
+  /** Attribution for the stock illustrations in /assets/art (Freepik free licence requires it). */
+  artCredit: 'Illustrations designed by Freepik',
+
   /** [INSERT_LOGO_PATH] — e.g. '/assets/aiesec-in-cs-logo.svg'. Empty = built-in wordmark. */
   logoSrc: '',
 
@@ -23,6 +26,9 @@ export const SITE = {
 
   /** Ambient music track for the Lusion-style navbar audio toggle. */
   ambientAudioSrc: '/assets/anticipation-theme.mp3',
+  /** Egypt-themed music that takes over once the door's golden light has blinded the visitor.
+      Drop an MP3 in public/assets/ and put its path here; empty = the anticipation track keeps playing. */
+  themeAudioSrc: '',
 
   /** Subtle duotone backdrop behind Chapter I — The Prophecy (leave empty to disable). */
   prophecyBgSrc: '/assets/prophecy-crowd.jpg',
@@ -108,11 +114,55 @@ export const MERCH: MerchItem[] = [
 
 /* ---------- Intro film (scroll-driven vector movie at the top of the page) ---------- */
 export const FILM = {
-  /** Shown during the dawn reveal: "<presenter> presents". */
-  presenter: 'AIESEC in Colombo South',
-  /** Night-scene narration, shown one after another before the sandstorm. */
+  /** Shown over the sandstorm: "<presenter> presents". */
+  presenter: 'AIESEC in University of Moratuwa',
+  /** Narration, one line per scene: [0] the kingdom by day, [1] dusk, [2] the prophecy chamber,
+      [3] the ruins at night, [4] the torches are lit, [5] the door opens. */
   narration: [
-    'Five thousand years ago, on the banks of the Nile, a people raised monuments that still outlast the sand.',
-    'Not by the strength of one — but by thousands, moving as one.',
+    'Thousands of years ago, Egypt flourished under a mighty Pharaoh.',
+    'But he knew no kingdom could survive on the strength of one ruler.',
+    'Before he died, he carved a prophecy into the temple wall.',
+    'Centuries passed. The kingdom fell, and the prophecy became legend.',
+    'Until a new generation found the forgotten chamber.',
+    'For the future belongs to those who lead together.',
   ],
+  /** The prophecy carved in the chamber (two lines). */
+  prophecy: ['Not one shall wear', 'the crown alone'],
+
 };
+
+/* ---------- Intro ("Into the pyramid": the 3D walk that opens the site) ---------- */
+export const INTRO = {
+  /** Subtitles shown one after another while the camera walks through the chamber. */
+  subtitles: [
+    'Thousands of years ago, Egypt flourished under a mighty Pharaoh.',
+    'But he knew no kingdom could survive on the strength of one ruler.',
+    'Before he died, he carved a prophecy into these walls:',
+    '“Not one shall wear the crown alone.”',
+    'Centuries passed. The kingdom fell, and the chamber was forgotten.',
+    'Until a new generation found the door.',
+  ],
+  /** Read out by screen readers instead of the animation. */
+  label: 'Into the pyramid: the story of LeadCS',
+};
+
+/* ---------- About (after the hero) ---------- */
+export const ABOUT = {
+  chapter: 'Chapter I · The Prophecy',
+  title: ['One Kingdom,', 'Rising Together'],
+  statement:
+    'LeadCS is the leadership seminar of AIESEC in CS — two days where a new generation discovers that leadership is not about occupying a throne. It is about earning trust, taking responsibility, and rising together.',
+  facts: [
+    { value: '02 DAYS', label: 'Duration' },
+    { value: 'FEB 13 & 14', label: 'Dates' },
+    { value: 'TBA', label: 'Venue' },
+  ],
+  playLabel: 'Watch the LeadCS 12.0 aftermovie',
+};
+
+/** 3D models in the intro walk (public/assets/hall, shrunk by scripts/optimize-hall.mjs). CC BY needs this credit in the footer. */
+export const MODEL_CREDITS = [
+  { title: 'Egypt Chamber for AR & VR Games', author: 'arloopa', url: 'https://sketchfab.com/3d-models/egypt-chamber-for-ar-vr-games-80f945448d7146edb32b78a14caa0910', license: 'Sketchfab Standard' },
+  { title: 'Egyptian Door', author: 'unreal.guru', url: 'https://sketchfab.com/3d-models/egyptian-door-8117c32e4d9f4d70935dd197d89abf0f', license: 'CC BY 4.0' },
+  { title: 'Egyptian temple torch', author: 'saltoc in training', url: 'https://sketchfab.com/3d-models/egyptian-temple-torch-083866f469a247a5947068a4392ec3de', license: 'CC BY 4.0' },
+];

@@ -1,23 +1,30 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from 'lucide-react';
 import { PHOTOS, type Photo } from '../data';
 import { getLenis, prefersReducedMotion } from '../lib/motion';
 import InfiniteLayersShowcase from './InfiniteLayersShowcase';
+import SectionHeading from './SectionHeading';
 
-// 2-column 3D scroll grid (16 items) + 7-column staggered full grid (28 items)
-const SCROLL_GRID_PHOTOS = Array.from({ length: 16 }, (_, i) => PHOTOS[i % PHOTOS.length]);
-const FULL_GRID_PHOTOS = Array.from({ length: 28 }, (_, i) => PHOTOS[i % PHOTOS.length]);
-const HEADLINE_TEXT = 'LEADCS 12.0';
+/**
+ * Editorial spread: each photo once, in a calm two-column rhythm (12-col grid on desktop).
+ * One effect: every frame opens from a slight inset while the photo settles from a gentle zoom.
+ */
+const LAYOUT = [
+  { col: 'md:col-span-7 md:col-start-1', aspect: 'aspect-[4/3]' },
+  { col: 'md:col-span-4 md:col-start-9 md:mt-[16vh]', aspect: 'aspect-[4/5]' },
+  { col: 'md:col-span-5 md:col-start-2', aspect: 'aspect-[4/5]' },
+  { col: 'md:col-span-6 md:col-start-7 md:mt-[22vh]', aspect: 'aspect-[4/3]' },
+  { col: 'md:col-span-6 md:col-start-1', aspect: 'aspect-[4/3]' },
+  { col: 'md:col-span-4 md:col-start-8 md:mt-[14vh]', aspect: 'aspect-[4/5]' },
+  { col: 'md:col-span-5 md:col-start-3', aspect: 'aspect-[4/5]' },
+  { col: 'md:col-span-5 md:col-start-8 md:mt-[20vh]', aspect: 'aspect-[4/3]' },
+];
+
+const FALLBACK = '/assets/prophecy-crowd.jpg';
 
 export default function PhotoSlideshow() {
   const sectionRef = useRef<HTMLElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const marqueeRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const fullGridRef = useRef<HTMLDivElement>(null);
-
   const [showcaseOpen, setShowcaseOpen] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
 
@@ -38,139 +45,17 @@ export default function PhotoSlideshow() {
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
-    const grid = gridRef.current;
-    const marqueeInner = marqueeRef.current;
-    const textEl = textRef.current;
-    const gridFull = fullGridRef.current;
-    if (!section || !grid || !PHOTOS.length || prefersReducedMotion()) return;
-
+    if (!section || !PHOTOS.length || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
-      // 1. 3D staggered scroll grid items
-      const imageWraps = Array.from(grid.querySelectorAll<HTMLElement>('.s3d-grid__imgwrap'));
-      imageWraps.forEach((imageWrap, index) => {
-        const imgEl = imageWrap.querySelector<HTMLElement>('.s3d-grid__img');
-        const leftSide = index % 2 === 0;
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: imageWrap,
-            start: 'top bottom+=10%',
-            end: 'bottom top-=25%',
-            scrub: true,
-          },
-        });
-
-        tl.from(imageWrap, {
-          startAt: { autoAlpha: 1, filter: 'blur(0px) brightness(100%)' },
-          z: 300,
-          rotateX: 70,
-          rotateZ: leftSide ? 5 : -5,
-          xPercent: leftSide ? -40 : 40,
-          skewX: leftSide ? -20 : 20,
-          yPercent: 100,
-          autoAlpha: 0,
-          filter: 'blur(6px) brightness(115%)',
-          ease: 'sine',
-        }).to(imageWrap, {
-          z: 300,
-          rotateX: -50,
-          rotateZ: leftSide ? -1 : 1,
-          xPercent: leftSide ? -20 : 20,
-          skewX: leftSide ? 10 : -10,
-          autoAlpha: 0,
-          filter: 'blur(4px) brightness(115%)',
-          ease: 'sine.in',
-        });
-
-        if (imgEl) {
-          tl.from(imgEl, { scaleY: 1.8, ease: 'sine' }, 0).to(imgEl, { scaleY: 1.8, ease: 'sine.in' }, '>');
-        }
+      section.querySelectorAll<HTMLElement>('[data-frame]').forEach((frame) => {
+        const img = frame.querySelector('img');
+        const cap = frame.parentElement?.querySelector('[data-cap]');
+        const tl = gsap.timeline({ scrollTrigger: { trigger: frame, start: 'top 88%' } });
+        tl.fromTo(frame, { clipPath: 'inset(10% 7% 10% 7%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.out' });
+        if (img) tl.fromTo(img, { scale: 1.16 }, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0);
+        if (cap) tl.fromTo(cap, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out' }, 0.35);
       });
-
-      // 2. Horizontal marquee synced to the 3D scroll grid (visible only after header scrolls past)
-      if (marqueeInner) {
-        const markEl = marqueeInner.parentElement;
-        if (markEl) gsap.set(markEl, { autoAlpha: 0 });
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: grid,
-              start: 'top 22%',
-              end: 'bottom 55%',
-              scrub: true,
-              onEnter: () => markEl && gsap.to(markEl, { autoAlpha: 1, duration: 0.25, overwrite: 'auto' }),
-              onLeave: () => markEl && gsap.to(markEl, { autoAlpha: 0, duration: 0.25, overwrite: 'auto' }),
-              onEnterBack: () => markEl && gsap.to(markEl, { autoAlpha: 1, duration: 0.25, overwrite: 'auto' }),
-              onLeaveBack: () => markEl && gsap.to(markEl, { autoAlpha: 0, duration: 0.25, overwrite: 'auto' }),
-            },
-          })
-          .fromTo(marqueeInner, { x: '100vw' }, { x: '-100%', ease: 'sine' });
-      }
-
-      // 3. Center-outward split-character reveal
-      if (textEl) {
-        const chars = Array.from(textEl.querySelectorAll<HTMLElement>('.s3d-char'));
-        gsap
-          .timeline({
-            scrollTrigger: {
-              trigger: textEl,
-              start: 'top bottom',
-              end: 'center center-=25%',
-              scrub: true,
-            },
-          })
-          .from(chars, {
-            ease: 'sine',
-            yPercent: 300,
-            autoAlpha: 0,
-            stagger: {
-              each: 0.04,
-              from: 'center',
-            },
-          });
-      }
-
-      // 4. Full 7-column mosaic with center-outward column stagger
-      if (gridFull) {
-        const gridFullItems = Array.from(gridFull.querySelectorAll<HTMLElement>('.s3d-full__item'));
-        const colsRaw = getComputedStyle(gridFull).getPropertyValue('grid-template-columns').trim();
-        const numColumns = colsRaw ? colsRaw.split(/\s+/).length : 7;
-        const middleColumnIndex = Math.floor(numColumns / 2);
-
-        const columns: HTMLElement[][] = Array.from({ length: numColumns }, () => []);
-        gridFullItems.forEach((item, index) => {
-          columns[index % numColumns].push(item);
-        });
-
-        columns.forEach((columnItems, columnIndex) => {
-          const delayFactor = Math.abs(columnIndex - middleColumnIndex) * 0.2;
-          gsap
-            .timeline({
-              scrollTrigger: {
-                trigger: gridFull,
-                start: 'top bottom',
-                end: 'center center',
-                scrub: true,
-              },
-            })
-            .from(columnItems, {
-              yPercent: 450,
-              autoAlpha: 0,
-              delay: delayFactor,
-              ease: 'sine',
-            })
-            .from(
-              columnItems.map((item) => item.querySelector('.s3d-grid__img')).filter(Boolean),
-              {
-                transformOrigin: '50% 0%',
-                ease: 'sine',
-              },
-              0,
-            );
-        });
-      }
     }, section);
-
     return () => ctx.revert();
   }, []);
 
@@ -178,78 +63,55 @@ export default function PhotoSlideshow() {
 
   return (
     <>
-      <section ref={sectionRef} id="showcase" aria-label="LeadCS photo showcase" className="s3d-section">
-        <div className="s3d-header">
-          <p className="font-nav text-[12px] uppercase tracking-[0.3em] text-gold-deep">LeadCS 12.0 · Last Year</p>
-          <h2 className="mt-3 font-monument text-[clamp(1.75rem,4vw,3.2rem)] font-bold leading-tight text-ink">
-            Last Year&apos;s Showcase
-          </h2>
-        </div>
+      <section
+        ref={sectionRef}
+        id="showcase"
+        aria-label="LeadCS photo showcase"
+        className="relative -mt-px bg-papyrus pb-28 pt-24 text-ink md:pb-40 md:pt-32"
+      >
+        <div className="mx-auto max-w-[1440px] px-5 md:px-10">
+          <SectionHeading align="center" eyebrow="LeadCS 12.0 · Last year" title="Last Year's Showcase" />
 
-        {/* Horizontal marquee passing across the center of the 3D grid with edge fade */}
-        <div className="s3d-mark s3d-shadow" aria-hidden="true">
-          <div ref={marqueeRef} className="s3d-mark__inner font-nav text-ink">
-            <span>LeadCS 12.0</span>
-            <span>Opening Ceremony</span>
-            <span>Outbound Trials</span>
-            <span>Keynote Session</span>
-            <span>Cultural Night</span>
-            <span>Closing Circle</span>
+          <ul className="mt-20 grid grid-cols-1 gap-x-8 gap-y-16 md:mt-28 md:grid-cols-12 md:gap-y-24">
+            {PHOTOS.map((photo, i) => {
+              const { col, aspect } = LAYOUT[i % LAYOUT.length];
+              return (
+              <li key={photo.caption} className={col}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhoto(photo)}
+                  aria-label={`View ${photo.caption}`}
+                  className={`group block w-full ${aspect}`}
+                >
+                  <span data-frame className="block h-full w-full overflow-hidden bg-papyrus-deep">
+                    <img
+                      src={photo.src || FALLBACK}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-[1600ms] ease-[var(--ease-expo)] group-hover:scale-[1.04]"
+                    />
+                  </span>
+                </button>
+                <p data-cap className="mt-5 flex items-baseline gap-4 border-t border-ink/15 pt-4">
+                  <span className="tabular font-monument text-[13px] font-medium text-gold-deep">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="font-monument text-[15px] font-medium uppercase tracking-[0.12em] text-ink">{photo.caption}</span>
+                  <span className="ml-auto hidden text-[13px] font-light text-ink-muted sm:inline">{photo.detail}</span>
+                </p>
+              </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-24 flex justify-center md:mt-32">
+            <button
+              type="button"
+              onClick={() => setShowcaseOpen(true)}
+              className="inline-flex h-14 items-center gap-3 rounded-full border border-ink/25 px-9 font-nav text-[12px] font-semibold uppercase tracking-[0.26em] text-ink transition-colors duration-700 ease-[var(--ease-expo)] hover:border-night hover:bg-night hover:text-papyrus"
+            >
+              View the full showcase
+              <ArrowUpRight size={16} strokeWidth={1.6} aria-hidden="true" />
+            </button>
           </div>
-        </div>
-
-        {/* 2-Column 3D Staggered Scroll Grid (narrow centered spine, no inline captions) */}
-        <div ref={gridRef} className="s3d-grid">
-          {SCROLL_GRID_PHOTOS.map((photo, i) => (
-            <figure key={i} className="s3d-grid__item">
-              <button
-                type="button"
-                onClick={() => setSelectedPhoto(photo)}
-                className="s3d-grid__imgwrap"
-                aria-label={`View ${photo.caption}`}
-              >
-                <div
-                  className="s3d-grid__img"
-                  style={{ backgroundImage: `url(${photo.src || '/assets/prophecy-crowd.jpg'})` }}
-                />
-              </button>
-            </figure>
-          ))}
-        </div>
-
-        {/* Split-character scroll reveal headline */}
-        <div ref={textRef} className="s3d-text font-monument text-ink" aria-label={HEADLINE_TEXT}>
-          {HEADLINE_TEXT.split('').map((ch, idx) => (
-            <span key={idx} className="s3d-char" aria-hidden="true">
-              {ch === ' ' ? '\u00A0' : ch}
-            </span>
-          ))}
-        </div>
-
-        {/* 7-Column Staggered Full Grid */}
-        <div ref={fullGridRef} className="s3d-full">
-          {FULL_GRID_PHOTOS.map((photo, i) => (
-            <figure key={i} className="s3d-full__item">
-              <button
-                type="button"
-                onClick={() => setSelectedPhoto(photo)}
-                className="s3d-full__btn"
-                aria-label={`View ${photo.caption}`}
-              >
-                <div
-                  className="s3d-grid__img"
-                  style={{ backgroundImage: `url(${photo.src || '/assets/prophecy-crowd.jpg'})` }}
-                />
-              </button>
-            </figure>
-          ))}
-        </div>
-
-        <div className="s3d-cta">
-          <button type="button" onClick={() => setShowcaseOpen(true)} className="sticky-showcase__button">
-            <span>View Full Showcase</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
         </div>
       </section>
 
@@ -281,14 +143,10 @@ export default function PhotoSlideshow() {
             Close · Esc
           </button>
           <figure className="showcase-lightbox__figure" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={selectedPhoto.src || '/assets/prophecy-crowd.jpg'}
-              alt={selectedPhoto.caption}
-              className="showcase-lightbox__img"
-            />
+            <img src={selectedPhoto.src || FALLBACK} alt={selectedPhoto.caption} className="showcase-lightbox__img" />
             <figcaption className="showcase-lightbox__caption">
-              <strong className="font-monument text-xl text-papyrus md:text-2xl">{selectedPhoto.caption}</strong>
-              <span className="font-nav text-xs uppercase tracking-[0.2em] text-gold">{selectedPhoto.detail}</span>
+              <strong className="font-monument text-xl font-medium uppercase tracking-[0.1em] text-papyrus md:text-2xl">{selectedPhoto.caption}</strong>
+              <span className="eyebrow text-gold">{selectedPhoto.detail}</span>
             </figcaption>
           </figure>
         </div>

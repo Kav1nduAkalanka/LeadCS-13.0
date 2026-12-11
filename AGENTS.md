@@ -4,13 +4,14 @@ Guide for AI coding agents (and humans) working on the **LeadCS 13.0** website �
 
 ## What this site is
 
-An Egyptian-themed, scroll-driven "movie" website. The visitor clicks **Enter**, then scrolls through a cinematic vector intro (night desert → sandstorm → dawn pyramid → door opens → torch-lit hall with the title), then continues into the regular sections.
+An Egyptian-themed, scroll-driven "movie" website. The visitor clicks **Enter**, then scrolls through a short film called **The Prophecy** (the Pharaoh's kingdom by day, then dusk → the camera flies into the temple doorway → the prophecy carves itself into the chamber wall → sandstorm, centuries pass → the same temple in ruins at night, torches light → the door opens and light floods out, "<presenter> presents" → lands on the hero poster `hero-egypt.png` with the title), then continues into the regular sections.
 
 **Creative direction (agreed with the owner — keep to it):**
-- **Theme:** Ancient Egypt. The whole journey should feel like travelling *into a pyramid*, like watching a film.
-- **Art style:** flat **vector** illustration, mid-century travel-poster look (see `public/assets/hero-egypt.png` for the reference). No photoreal 3D, no textures.
+- **Theme:** Ancient Egypt, told like a short film. The message is the tagline: *Not one shall wear the crown alone* — leadership is shared.
+- **Motion reference:** an ink-style story reel in `../mood_board/` (big sun discs, silhouettes, morphing transitions, sparse narration).
+- **Art style:** flat **vector** illustration, mid-century travel-poster look (see `public/assets/hero-egypt.png` for the reference). No photoreal 3D, no textures — **except the About walk** ("Into the pyramid"), which the owner asked for in 3D: a flat-shaded night exterior built in code, then the textured Egypt Chamber model inside.
 - **Reference sites:** the intro is inspired by the pacing of persepolis.getty.edu (Enter gate → narration → reveal → "X presents"). Borrow techniques, never copy art or layouts.
-- **Planned next step:** turn the later sections into chambers deeper inside the pyramid (About = Chamber of Knowledge, photos = Hall of Memories, Merch = Treasury, Contact = exit into sunrise).
+- **Planned next step:** turn the later sections into chambers deeper inside the pyramid (the opening walk into the pyramid — done, photos = Hall of Memories, Merch = Treasury, Contact = exit into sunrise).
 
 ## Commands
 
@@ -28,49 +29,82 @@ There are no tests or linters. Before finishing any change, run `npx tsc -b` and
 - **Vite 6 + React 19 + TypeScript** (strict). Two pages: `index.html` → `src/leadcs/main.tsx`, `team.html` → `src/leadcs/teamMain.tsx`.
 - **Tailwind CSS v4** via `@tailwindcss/vite`. Theme tokens live in the `@theme` block at the top of `src/leadcs/leadcs.css`.
 - **GSAP + ScrollTrigger** for scroll-linked animation, **Lenis** for smooth scrolling (created once in `App.tsx`, reachable via `getLenis()` in `lib/motion.ts`).
-- **framer-motion** (navbar menu), **three.js** (some older canvases: `SpiralCorridorCanvas`, `WebGLReelCanvas`, `InfiniteLayersShowcase`), **lucide-react** icons.
+- **framer-motion** (navbar menu), **three.js** (the About walk in `components/hall/`, loaded lazily; `InfiniteLayersShowcase` behind "View the full showcase"), **lucide-react** icons.
 
 ## Project layout
 
 ```
 src/leadcs/
-  App.tsx                 page order: Loader, Cursor, ScrollProgress, Navbar, Film, About, Sunrise, PhotoSlideshow, Merch, Contact
+  App.tsx                 page order: Loader, ScrollProgress, Navbar, Intro (ends on the Hero), About, Sunrise, PhotoSlideshow, Merch, Contact
   data.ts                 ALL editable content: SITE, FILM, NAV, PHOTOS, TEAM, MERCH
   leadcs.css              theme tokens + global/keyframe CSS (intro film styles at the bottom)
   lib/motion.ts           reduced-motion / pointer checks, Lenis handle, scrollToTarget, seeded RNG
-  lib/audio.ts            the ONE shared ambient-music player (used by Loader + Navbar)
-  hooks/useMagnetic.ts    magnetic hover for buttons
+  lib/audio.ts            the ONE shared music player: anticipation track, then the Egypt theme (`switchToTheme`) — used by Loader, Intro, Navbar
+  hooks/useMagnetic.ts    magnetic hover (legacy hero only; the live site no longer uses it)
   components/
     film/Loader.tsx       lotus-ring preloader + ENTER gate; locks scroll until entered
-    film/Film.tsx         the intro film: sticky stage, scroll timeline, camera, text overlays
-    film/scenes.tsx       the vector art for every film scene (pure SVG components)
+    Intro.tsx             the opening: the 3D walk into the pyramid, story subtitles, gold flash, then the hero
+    Hero.tsx              poster, LEAD CS title, Register + Merch; the intro's last frame (`layer`) or a plain section (fallback)
+    About.tsx             after the hero: headline, statement, facts, aftermovie
+  lib/ready.ts            `introReady`: the loader waits for the intro's 3D scene (20 s limit)
+    film/Film.tsx         the OLD intro film (taken off the page on request; kept for reference, not rendered)
+    film/scenes.tsx       the old film's three worlds + sandstorm (not rendered)
+    hall/HallScene.ts     the About walk: dusk pyramid outside, Egypt Chamber inside, camera rails, torches, bloom
+    hall/textures.ts      procedural canvas textures for the outside: stone courses, rippled sand, carved glyphs
+    hall/timeline.ts      the intro's pacing (`H`): beats as windows of scroll progress
     hero/*                the PREVIOUS hero (no longer rendered; shapes.ts is still used by film + Contact)
-    About, Sunrise, PhotoSlideshow, Merch, Contact, Team, Navbar, Cursor, ...
-public/assets/            static media referenced from data.ts
+    About, Sunrise, PhotoSlideshow, Merch, Contact, Team, Navbar, ...
+public/assets/            static media referenced from data.ts (3D models for the About walk in public/assets/hall/)
 ```
 
-## How the intro film works
+## Opening: the walk into the pyramid (`Intro.tsx`)
 
-- `Film` is a tall section (`.film { height: 760vh }`) with a `sticky` 100svh stage. One `ScrollTrigger` maps the section's scroll to progress `p ∈ [0, 1]` and calls `render(p)`.
+- The SVG intro film was replaced (owner's request) by the 3D walk, which now opens the site as `section#home` (`h-[900vh]`, sticky stage). Beats, in `hall/timeline.ts` (`H`):
+  1. **The door of light** (style: minimal cinematic posters; the owner's moodboard): night dunes, a dark pylon with one tall doorway pouring gold, a lone figure standing in its light. First screen: "`FILM.presenter` presents" at the top, "Scroll to enter" at the bottom, the anticipation music playing. Scrolling pushes the camera past the figure into the door until its **golden light blinds** (`H.blind`; at the cut, `switchToTheme()` crossfades to the Egypt music if `SITE.themeAudioSrc` is set).
+  2. **Inside**, out of the gold: corridor → hall of columns → painted door, with the story as subtitles (`INTRO.subtitles` in `data.ts`, spread evenly over `H.subs` by `subWindow()`), dust drifting in the torchlight. From the fifth line the camera rises and tilts up to the winged sun over the door (`H.rise`).
+  3. **At the painted door:** the exposure climbs and a second gold flash covers the screen.
+  4. **The gold fades into the hero** (`<Hero layer />`, inside the same stage), revealed like a drone climbing from the sand (the poster sinks and widens), while the title plays in letter by letter, then the details and buttons. The section ends on the full hero, which then scrolls away into About.
+- `render(p)` drives every overlay from scroll progress; the 3D loop stops once the gold covers it, and while the section is off screen.
+- `Loader` (the Enter gate) runs first and owns the music start; it waits for `introReady` so visitors don't enter onto a half-loaded scene.
+- Reduced motion, no WebGL or a failed load: `Intro` renders the plain `<Hero />` section instead (its title plays in on `leadcs:enter`).
+- **Planned next:** carry the journey through the rest of the page (each section a chamber of the temple) and make the 3D more lively still.
+
+## How the old intro film worked (not rendered)
+
+- `Film` is a tall section (`.film { height: 600vh }`) with a `sticky` 100svh stage. One `ScrollTrigger` maps the section's scroll to progress `p ∈ [0, 1]` and calls `render(p)`.
 - **`render(p)` is the single source of truth.** It writes transforms/opacity straight to DOM nodes (found via `data-*` attributes) — no React state per frame. Keep it that way for performance.
 - **Pacing** is the `T` object at the top of `Film.tsx`: every beat is a `[start, end]` window of progress. To retime the film, edit `T`, not the render code.
-- **Camera:** the dawn scene is split into layers (`DAWN_LAYERS`), each with a depth factor `k`. Each layer is scaled by `zoom^k` around the door (`DOOR` in `scenes.tsx`), so far layers barely move and foreground layers rush past — that's the dolly/parallax. Layers whose scale passes 90 are hidden.
-- **Transitions:** night → dawn is a crossfade hidden under the `Sandstorm` wipe; exterior → interior is a crossfade during the dive through the glowing doorway.
-- **Interior hall** is a fake one-point perspective around `VP`; wall glyph panels use `wallMatrix()` (affine approximation). Torches ignite near-to-far.
+- **Story:** follows the owner's storyline in `../mood_board/Egyptian moodboard*.pdf` (the Pharaoh's prophecy: *Not one shall wear the crown alone, for the future belongs to those who lead together*). Narration lines are `FILM.narration`, the carved text is `FILM.prophecy`.
+- **Three worlds, one place:** the same temple appears in every world (gold by day, dusk, ruined at night) so the film reads as one continuous story. Each world is SVG in `scenes.tsx`; `flyInto()` in `Film.tsx` flies the camera into a doorway (layers scale by `zoom^k`, so near things rush past faster).
+- **Art and palette:** every illustration is a Freepik stock SVG from `/Svgs` recoloured into the mood-board palette by `scripts/recolor.mjs` (a gradient map: mahogany → copper red → saucy gold → goldenrod → lemon chiffon; moods `day`, `dusk`, `night`). Output lives in `public/assets/story/`; sources are `public/assets/art/` (cut-outs) and the landscapes in `/Svgs` (titles and watermark removed first). Don't drop raw, un-recoloured stock art into the film — mixed styles are what made earlier versions feel random.
+- **Narrow screens:** groups with `data-ox` are pulled towards the centre by `layout()` (phones only see the middle ~420 units of the 1600-wide viewBox); the carved panel scales down to fit.
+- **Transitions:** kingdom → chamber through the dark of the doorway (`[data-black]`); chamber → ruins under the `Sandstorm` wipe; ruins → hero through the light from the door (`[data-flood]`, which also carries "presents").
+- **Hero:** the film's last frame *is* the hero (same poster, title and "Scroll to continue" as the old `hero/Hero.tsx`); letterbox, vignette and grain fade out before it.
 - **Text overlays** (narration, "presents", title, tagline, CTA) are real HTML over the SVG — keep them as HTML for accessibility/SEO.
 - **Navbar** (`[data-site-nav]`) is hidden by the film until the title scene; the film restores it on unmount.
 - **Enter flow:** `Loader` adds `html.is-locked` and stops Lenis; clicking Enter plays music (optional), unlocks, and dispatches `window` event `leadcs:enter`, which `Film` listens for to fade in the first narration line.
-- **Reduced motion:** the film collapses to 100svh and renders the final title scene statically; the loader skips its animation. Any new motion must respect `prefersReducedMotion()`.
+- **Reduced motion:** the film collapses to 100svh and renders the hero (final frame) statically; the loader skips its animation. Any new motion must respect `prefersReducedMotion()`.
+
+## How the 3D scene works (`hall/HallScene.ts`)
+
+- `Intro` maps scroll to `p ∈ [0, 1]` and calls `HallScene.setProgress(p)`. Retime it in `hall/timeline.ts` (`H`), the same way as the old film's `T`.
+- **Life:** `buildLife()` / `animateLife()` hold the blowing sand (a haze layer and a grain layer), the gold dust in the door's light and the chamber dust.
+- `HallScene` has two scenes and one camera. Outside (code-built, `buildOutside()`): dunes, the dark pylon (`DOOR`) with its doorway — a blazing HDR back plane, a shadow-casting spotlight that throws the figure's shadow towards the camera, a glowing wedge on the sand and a faint light shaft (clamp anything fed to `pow()` in its shader: NaN blacks out the bloom) — far pyramid silhouettes and stars. The camera follows the `OUTSIDE` rail (its keys bunch up near the door, so the push slows); the doorway dims as it fills the view. The cut to the inside (the Egypt Chamber, scaled to metres, `INSIDE` rail: corridor → hall of columns → painted door) is hidden in the golden blind.
+- Frames go through an `EffectComposer` (render → `UnrealBloomPass` → `OutputPass`) so flames and the moon glow. A mesh without normals turns into NaN and blacks out the bloom, so `load()` computes missing normals (the palms ship without them).
+- **Torches** are placed with `mount()`: inside, a raycast from the walkway finds the wall at each `WALL_TORCHES` spot and the sconce's back plate is set flush on it (`SCONCE` holds the model's plate and cup offsets). Don't hand-place torches by coordinates; they end up floating.
+- The scene module (its own JS chunk) and its models start loading as soon as the page opens, behind the loader. Reduced motion, no WebGL or a failed load fall back to the plain hero. On localhost, `window.__hall.debug(p)` jumps the camera for checking frames.
+- **Models:** sources are the Sketchfab downloads in `/Svgs/*.glb`; `scripts/optimize-hall.mjs` strips unseen parts, converts textures to WebP and meshopt-compresses them into `public/assets/hall/` (about 5 MB in total, WebP q90, up to 1024 px; see the script header for how to run it). The footer credits every model from `MODEL_CREDITS` in `data.ts` — CC BY requires it, keep it.
 
 ## Conventions
 
-- **Content goes in `data.ts`**, not hard-coded in components (the film reads `FILM.presenter` and `FILM.narration`).
-- **Palette:** use the theme tokens (`night`, `papyrus`, `sand`, `gold`, `gold-deep`, `terracotta`, `lapis`, `ink`, …). Scene art uses the poster palette already in `scenes.tsx` (creams, sand oranges `#EAB152`/`#C9692C`, deep browns `#5A2412`/`#3B180C`, gold `#E8B243`).
-- **Fonts:** `font-display` (Caesar Dressing) for the big title only, `font-monument` (Cinzel) for headings/narration, `font-body` (Cairo) for text, Noto Sans Egyptian Hieroglyphs for glyphs. All loaded from Google Fonts in the HTML files.
-- **SVG art:** every scene uses `viewBox="0 0 1600 900"` with `preserveAspectRatio="xMidYMid slice"` — keep important content near the centre so it survives phone cropping. Prefix SVG ids with `f-` (film) to avoid collisions. Use `seeded()` for any randomness so renders are stable.
-- **Audio:** never create another `Audio` element — use `lib/audio.ts` (`playMusic`, `pauseMusic`, `toggleMusic`, `isMusicOn`, event `leadcs:audio`).
-- **Section ids** used by navigation/ScrollTriggers: `home` (film), `about`, `showcase`, `merch`, `team` (team page), `contact`. Don't rename them without updating `NAV` and `Navbar`.
-- Keep `SITE.org` as-is unless the owner asks; the presenter name shown in the film is `FILM.presenter` ("AIESEC in Colombo South").
+- **Content goes in `data.ts`**, not hard-coded in components (the film reads `FILM.presenter`, `FILM.narration` and `FILM.prophecy`).
+- **Palette (premium rules):** UI uses three colours: `night`, `papyrus` (+ `papyrus-deep`, `ink`, `ink-muted` for text on it) and `gold` (+ `gold-deep` on light backgrounds). `terracotta` is a rare accent only. Metallic gold comes from `.text-gold-sheen` (on dark), `.text-gold-bronze` (on light) and `.btn-gold` (the one primary button style) in `leadcs.css`; use them sparingly (about one gold moment per section). Scene art uses the poster palette already in `scenes.tsx` (creams, sand oranges `#EAB152`/`#C9692C`, deep browns `#5A2412`/`#3B180C`, gold `#E8B243`).
+- **Fonts:** `font-display` (Caesar Dressing) for the LEAD CS title only, `font-monument` (Kufam, medium weight, uppercase with positive tracking) for headings/narration, `font-body` and `font-nav` (Cairo; light 300 for long text) for text, buttons and labels. Small spaced-capital labels use the `.eyebrow` class. Cinzel is still loaded for the carved SVG text in `film/scenes.tsx`, and Noto Sans Egyptian Hieroglyphs for glyphs. All loaded from Google Fonts in both HTML files.
+- **Motion:** one effect per section, one easing (`expo.out` / `--ease-expo`), slow reveals (1.2–1.8 s). No custom cursor, magnetic buttons or decorative widgets.
+- **SVG art:** every scene uses `viewBox="0 0 1600 900"` with `preserveAspectRatio="xMidYMid slice"` — keep important content near the centre so it survives phone cropping. Prefix SVG ids with `f-` (film) to avoid collisions. Film illustrations live in `public/assets/story/` (Freepik, recoloured — keep the footer credit `SITE.artCredit`). Use `seeded()` for any randomness so renders are stable.
+- **Audio:** never create another `Audio` element outside `lib/audio.ts` (`playMusic`, `pauseMusic`, `toggleMusic`, `isMusicOn`, `switchToTheme`, event `leadcs:audio`). The Egypt theme is `SITE.themeAudioSrc` (empty until the owner adds the track).
+- **Section ids** used by navigation/ScrollTriggers: `home` (the intro), `about`, `showcase`, `merch`, `team` (team page), `contact`. Don't rename them without updating `NAV` and `Navbar`.
+- Keep `SITE.org` as-is unless the owner asks; the presenter name shown in the film is `FILM.presenter` ("AIESEC in University of Moratuwa").
 
 ## Gotchas
 

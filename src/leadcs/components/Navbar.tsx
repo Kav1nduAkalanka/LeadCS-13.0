@@ -4,83 +4,25 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight } from 'lucide-react';
 import { NAV, SITE } from '../data';
 import { isMusicOn, pauseMusic, toggleMusic } from '../lib/audio';
-import { prefersReducedMotion, scrollToTarget } from '../lib/motion';
+import { scrollToTarget } from '../lib/motion';
 import Logo from './Logo';
 
-/** Real-time HTML5 Canvas sine wave (flat line when muted, flowing travelling wave when playing). */
-function SineWave({ active }: { active: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const activeRef = useRef(active);
-  activeRef.current = active;
-
-  useEffect(() => {
-    const cv = canvasRef.current;
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    if (!ctx) return;
-
-    const size = 24;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = size * dpr;
-    cv.height = size * dpr;
-
-    let raf = 0;
-    let phase = 0;
-    let amp = activeRef.current ? 1 : 0;
-    let last = performance.now();
-
-    const draw = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      const target = activeRef.current ? 1 : 0;
-      const reduce = prefersReducedMotion();
-      amp += (target - amp) * (reduce ? 1 : Math.min(1, dt * 10));
-      if (!reduce && (activeRef.current || amp > 0.01)) {
-        phase += dt * 7.5;
-      }
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, size, size);
-      ctx.strokeStyle = '#1e140d';
-      ctx.lineWidth = 2.1;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-
-      const xStart = 3;
-      const xEnd = 21;
-      const steps = 28;
-      for (let i = 0; i <= steps; i++) {
-        const u = i / steps;
-        const x = xStart + u * (xEnd - xStart);
-        // Smooth bell envelope so endpoints taper cleanly into the center line
-        const env = Math.sin(u * Math.PI);
-        const y = size / 2 + Math.sin(u * Math.PI * 2.4 - phase) * env * 5.2 * amp;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      if (activeRef.current || Math.abs(target - amp) > 0.005) {
-        raf = requestAnimationFrame(draw);
-      } else {
-        raf = 0;
-      }
-    };
-
-    raf = requestAnimationFrame(draw);
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [active]);
-
-  return <canvas ref={canvasRef} className="h-6 w-6" aria-hidden="true" />;
+/** Four quiet bars: still when muted, gently moving while the music plays. */
+function SoundBars({ active }: { active: boolean }) {
+  return (
+    <span aria-hidden="true" className={`sound-bars${active ? ' is-on' : ''}`}>
+      <i />
+      <i />
+      <i />
+      <i />
+    </span>
+  );
 }
 
 /**
  * Lusion-inspired fixed-position floating header:
  * - Left: AIESEC in CS logo (adapts contrast on light papyrus vs dark night)
- * - Right: Fixed [ Sine-Wave Audio ] + [ REGISTER • ] + [ MENU •• ] pills
+ * - Right: Fixed [ Sound ] + [ REGISTER ] + [ MENU •• ] pills
  * - Dropdown: Floating rounded menu card with sliding hover pill, right arrow reveal, and active dot.
  */
 export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' | 'team' }) {
@@ -134,7 +76,7 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
         setOnLight(contactTop > y);
         return;
       }
-      const lightEl = document.getElementById('merch');
+      const lightEl = document.getElementById('showcase') ?? document.getElementById('merch');
       const lightTop = lightEl ? lightEl.getBoundingClientRect().top : Infinity;
       setOnLight(lightTop <= y && contactTop > y);
     };
@@ -211,74 +153,33 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
         <a
           href={hrefFor('home')}
           onClick={go('home')}
-          className={`pointer-events-auto transition-colors duration-300 ${onLight ? 'text-ink' : 'text-white'}`}
+          className={`pointer-events-auto transition-colors duration-300 ${onLight ? 'text-ink' : 'text-white [text-shadow:0_1px_14px_rgba(18,12,8,0.6)]'}`}
         >
           <Logo onLight={onLight} />
         </a>
 
         {/* Fixed-position Lusion Pill Cluster + Floating Menu Card */}
-        <div ref={clusterRef} className="pointer-events-auto relative flex items-center gap-3 md:gap-3.5">
-          {/* Lusion-style circular music toggle button (real-time Canvas sine wave) */}
+        <div ref={clusterRef} className="pointer-events-auto relative flex items-center gap-2 md:gap-3.5">
+          {/* Sound toggle */}
           <button
             type="button"
             onClick={toggleMusic}
             aria-pressed={musicOn}
             aria-label={musicOn ? 'Mute ambient music' : 'Play ambient music'}
             title={musicOn ? 'Mute ambient music' : 'Play ambient music'}
-            className="grid h-12 w-12 place-items-center rounded-full border border-ink/10 bg-[#FAF4E8] text-ink shadow-[0_10px_28px_-6px_rgba(18,12,8,0.28)] transition-[background-color,transform] duration-300 ease-[var(--ease-expo)] hover:bg-white active:scale-95 md:h-[52px] md:w-[52px]"
+            className="grid h-12 w-12 place-items-center rounded-full border border-ink/10 bg-[#FAF4E8] text-ink shadow-[0_8px_24px_-10px_rgba(18,12,8,0.35)] transition-[background-color,transform] duration-300 ease-[var(--ease-expo)] hover:bg-white active:scale-95 md:h-[52px] md:w-[52px]"
           >
-            <SineWave active={musicOn} />
+            <SoundBars active={musicOn} />
           </button>
 
-          {/* REGISTER Pill with YouTube-style rotating outline glow */}
-          <div className="relative inline-flex rounded-full p-[2px]">
-            {/* Soft outer ambient glow */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-[3px] overflow-hidden rounded-full opacity-75 blur-[6px]"
-            >
-              <span
-                className="register-glow-ring absolute left-1/2 top-1/2 h-[260%] w-[260%]"
-                style={{
-                  background:
-                    'conic-gradient(from 0deg, #e8b243, #fff3cf, #c85a24, #f3b75e, #e8b243)',
-                }}
-              />
-            </span>
-            {/* Crisp 2px rotating outline */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
-            >
-              <span
-                className="register-glow-ring absolute left-1/2 top-1/2 h-[260%] w-[260%]"
-                style={{
-                  background:
-                    'conic-gradient(from 0deg, #e8b243, #fff3cf, #c85a24, #f3b75e, #e8b243)',
-                }}
-              />
-            </span>
-
-            <a
-              href={SITE.registerUrl}
-              onClick={SITE.registerUrl.startsWith('#') ? go(SITE.registerUrl.slice(1)) : undefined}
-              className="group relative z-10 inline-flex h-12 items-center overflow-hidden rounded-full bg-night px-6 font-nav text-[13px] font-bold uppercase tracking-[0.14em] text-white transition-[background-color,color,transform] duration-500 ease-[var(--ease-expo)] hover:bg-gold hover:text-night active:scale-95 md:h-[52px] md:px-7 md:text-[14px]"
-            >
-              <ArrowRight
-                size={16}
-                strokeWidth={2.4}
-                aria-hidden="true"
-                className="absolute left-5 -translate-x-5 opacity-0 transition-[transform,opacity] duration-500 ease-[var(--ease-expo)] group-hover:translate-x-0 group-hover:opacity-100 md:left-6"
-              />
-              <span className="transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-x-3">
-                Register
-              </span>
-              <span
-                aria-hidden="true"
-                className="ml-3 h-1.5 w-1.5 rounded-full bg-gold transition-[transform,opacity] duration-400 ease-[var(--ease-expo)] group-hover:scale-0 group-hover:opacity-0"
-              />
-            </a>
-          </div>
+          {/* REGISTER — the one gold element in the header */}
+          <a
+            href={SITE.registerUrl}
+            onClick={SITE.registerUrl.startsWith('#') ? go(SITE.registerUrl.slice(1)) : undefined}
+            className="btn-gold inline-flex h-12 items-center rounded-full px-5 font-nav text-[12px] font-semibold uppercase tracking-[0.18em] md:h-[52px] md:px-8 md:tracking-[0.26em]"
+          >
+            Register
+          </a>
 
           {/* MENU / CLOSE Pill with vertical text roll & rotating 2-dot glyph */}
           <button
@@ -288,7 +189,7 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
             aria-expanded={open}
             aria-controls="lusion-nav-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="group relative inline-flex h-12 items-center gap-3.5 rounded-full border border-ink/10 bg-[#FAF4E8] px-6 font-nav text-[13px] font-bold uppercase tracking-[0.14em] text-ink shadow-[0_10px_28px_-6px_rgba(18,12,8,0.28)] transition-[background-color,transform] duration-300 ease-[var(--ease-expo)] hover:bg-white active:scale-95 md:h-[52px] md:px-7 md:text-[14px]"
+            className="group relative inline-flex h-12 items-center gap-2.5 rounded-full border border-ink/10 bg-[#FAF4E8] px-5 font-nav text-[12px] font-semibold uppercase tracking-[0.18em] md:gap-3.5 md:tracking-[0.26em] text-ink shadow-[0_8px_24px_-10px_rgba(18,12,8,0.35)] transition-[background-color,transform] duration-300 ease-[var(--ease-expo)] hover:bg-white active:scale-95 md:h-[52px] md:px-7"
           >
             <span className="relative block h-[1.15em] w-[4.2em] overflow-hidden text-left leading-[1.15]">
               <span
@@ -349,7 +250,7 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
                           aria-current={isActive ? 'true' : undefined}
                           onPointerEnter={() => setHovered(id)}
                           onFocus={() => setHovered(id)}
-                          className="group/item relative flex h-12 items-center justify-between rounded-full px-5 font-nav text-[15px] font-semibold uppercase tracking-[0.08em] text-ink"
+                          className="group/item relative flex h-12 items-center justify-between rounded-full px-5 font-nav text-[13px] font-semibold uppercase tracking-[0.2em] text-ink"
                         >
                           {isHovered && (
                             <motion.span

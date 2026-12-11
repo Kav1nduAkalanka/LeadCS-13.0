@@ -26,8 +26,7 @@ export default function Sunrise() {
       style={{ background: 'linear-gradient(180deg,#120c08 0%,#34160b 18%,#7a3115 40%,#c45924 60%,#e5903f 75%,#f3c474 88%,#f2e6cc 100%)' }}
     >
       <div data-dawn-text className="absolute inset-x-0 top-[18%] z-10 px-6 text-center">
-        <p className="font-nav text-[13px] uppercase tracking-[0.3em] text-gold">Chapter II</p>
-        <p className="mx-auto mt-4 max-w-xl font-monument text-[clamp(1.5rem,3.1vw,2.4rem)] font-semibold leading-tight text-papyrus">
+        <p className="mx-auto max-w-xl font-monument text-[clamp(1.4rem,2.8vw,2.2rem)] font-medium leading-snug tracking-[0.02em] text-papyrus">
           As the sun rises, the kingdom awakens.
         </p>
       </div>

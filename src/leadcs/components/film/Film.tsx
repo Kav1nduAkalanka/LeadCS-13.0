@@ -2,93 +2,95 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FILM, SITE } from '../../data';
-import { prefersReducedMotion, scrollToTarget } from '../../lib/motion';
-import { useMagnetic } from '../../hooks/useMagnetic';
-import { DawnSky, DawnSun, DOOR, FarPyramids, Foreground, InteriorScene, MainPyramid, Monuments, MidDunes, NightScene, Sandstorm, STORM_LEN, VP } from './scenes';
+import { getLenis, prefersReducedMotion, scrollToTarget } from '../../lib/motion';
+import { CHAMBER, ChamberWorld, KingdomWorld, kingdomDoor, RuinsWorld, ruinsDoor, Sandstorm, STORM_LEN } from './scenes';
 
 /* ------------------------------------------------------------------
-   Timeline — every beat is a [start, end] window of scroll progress.
-   Tweak these to change pacing.
+   "The Prophecy". Every beat is a window of scroll progress p ∈ [0, 1].
+   Two-number windows are [start, end]; four-number windows fade in
+   over [a, b] and out over [c, d]. Retime the film here.
 ------------------------------------------------------------------- */
 const T = {
-  line1Out: [0.045, 0.075],
-  line2In: [0.08, 0.105],
-  line2Out: [0.145, 0.17],
-  storm: [0.17, 0.37],
-  swap: [0.255, 0.275], // night -> dawn, hidden under the storm
-  sunRise: [0.27, 0.46],
-  presentsIn: [0.33, 0.37],
-  presentsOut: [0.46, 0.49],
-  approach: [0.49, 0.6], // camera moves to the door
-  doorOpen: [0.6, 0.69],
-  dive: [0.69, 0.84], // through the doorway
-  interiorIn: [0.8, 0.85],
-  torches: [0.84, 0.93],
-  title: [0.88, 0.94],
-  details: [0.93, 0.97],
-  letterbox: [0.85, 0.9],
+  // A · the kingdom
+  drift: [0, 0.2], // slow push-in on the kingdom
+  dusk: [0.09, 0.17], // day fades to dusk
+  lines: [
+    [0, 0, 0.085, 0.105],
+    [0.115, 0.135, 0.19, 0.21],
+    [0.3, 0.32, 0.41, 0.43],
+    [0.545, 0.565, 0.625, 0.645],
+    [0.65, 0.67, 0.73, 0.75],
+    [0.755, 0.775, 0.82, 0.84],
+  ],
+  doorA: [0.2, 0.28], // camera flies into the temple doorway
+  // B · the prophecy chamber
+  chamberIn: [0.26, 0.34], // fades up from the dark of the doorway
+  carve: [0.32, 0.42], // the prophecy carves itself in, line by line
+  // centuries pass
+  storm: [0.43, 0.58],
+  swap: 0.505, // chamber -> ruins, hidden under the storm
+  // C · the ruins at night
+  ruinsDrift: [0.505, 0.68],
+  torches: [0.64, 0.72], // lit one by one
+  doorGlow: [0.68, 0.8],
+  doorC: [0.77, 0.87], // camera flies into the light
+  flood: [0.82, 0.87], // light fills the screen
+  presents: [0.855, 0.875, 0.915, 0.935],
+  // the hero
+  heroIn: [0.925, 0.955], // the light fades away to reveal the hero
+  heroSettle: [0.925, 0.99],
+  title: [0.945, 0.975],
+  details: [0.965, 0.995],
+  navOn: 0.955,
 } as const;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const win = (p: number, [a, b]: readonly [number, number]) => clamp01((p - a) / (b - a));
+const win = (p: number, w: readonly number[]) => clamp01((p - w[0]) / (w[1] - w[0]));
+const band = (p: number, w: readonly number[]) => win(p, [w[0], w[1]]) * (1 - win(p, [w[2], w[3]]));
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
 const easeIn = (x: number) => x * x * x;
 
-/** Dawn layers and how strongly each reacts to the camera zoom (parallax depth). */
-const DAWN_LAYERS = [
-  { key: 'sky', k: 0.06, el: <DawnSky /> },
-  { key: 'sun', k: 0.12, el: <DawnSun /> },
-  { key: 'far', k: 0.45, el: <FarPyramids /> },
-  { key: 'pyramid', k: 1, el: <MainPyramid /> },
-  { key: 'mid', k: 1.18, el: <MidDunes /> },
-  { key: 'monuments', k: 1.35, el: <Monuments /> },
-  { key: 'fg', k: 1.75, el: <Foreground /> },
-];
-
-const TITLE = 'LEAD CS';
-
 export default function Film() {
   const root = useRef<HTMLElement>(null);
-  const cta = useRef<HTMLAnchorElement>(null);
-  useMagnetic(cta, 0.3);
 
   useEffect(() => {
     const el = root.current!;
     const reduce = prefersReducedMotion();
     const $ = <E extends Element = HTMLElement>(s: string) => el.querySelector<E>(s)!;
     const $$ = <E extends Element = HTMLElement>(s: string) => Array.from(el.querySelectorAll<E>(s));
+    const layersOf = (world: Element) => Array.from(world.querySelectorAll<SVGGElement>('[data-layer]')).map((g) => ({ g, k: Number(g.dataset.k) }));
 
-    const night = $<SVGGElement>('[data-night]');
-    const dawn = $<SVGGElement>('[data-dawn]');
-    const layers = $$<SVGGElement>('[data-layer]').map((g) => ({ g, k: Number(g.dataset.k), key: g.dataset.layer! }));
-    const sun = layers.find((l) => l.key === 'sun')!.g.firstElementChild as SVGGElement;
-    const storm = $<SVGGElement>('[data-storm]');
+    const svg = $<SVGSVGElement>('[data-worlds]');
+    const kingdom = $<SVGGElement>('[data-kingdom]');
+    const kingdomLayers = layersOf(kingdom);
+    const dusk = $$<SVGElement>('[data-dusk]');
+    const chamber = $<SVGGElement>('[data-chamber]');
+    const carve = $$<SVGRectElement>('[data-carve]');
+    const panelGroup = $<SVGGElement>('[data-panel-group]');
+    const ruins = $<SVGGElement>('[data-ruins]');
+    const ruinsLayers = layersOf(ruins);
+    const torchGlows = $$<SVGElement>('[data-torch-glow]');
+    const torchImgs = $$<SVGElement>('[data-torch-img]');
+    const doorGlow = $<SVGEllipseElement>('[data-door-glow]');
+    const rays = $<SVGGElement>('[data-rays]');
+    const black = $('[data-black]');
+    const storm = $<SVGSVGElement>('[data-storm]');
     const bands = $$<SVGPathElement>('[data-storm-band]').map((b, i) => ({ b, d: Number(b.dataset.stormBand), i }));
     const wisps = $<SVGGElement>('[data-storm-wisps]');
-    const slab = $<SVGGElement>('[data-door-slab]');
-    const glow = $<SVGCircleElement>('[data-door-glow]');
-    const spill = $<SVGPathElement>('[data-door-spill]');
-    const dust = $<SVGGElement>('[data-door-dust]');
-    const dustDots = $$<SVGCircleElement>('[data-dust-i]');
-    const interior = $<SVGGElement>('[data-interior]');
-    const interiorCam = $<SVGGElement>('[data-interior-cam]');
-    const dark = $<SVGRectElement>('[data-interior-dark]');
-    const backGlow = $<SVGCircleElement>('[data-back-glow]');
-    const wingedSun = $<SVGGElement>('[data-winged-sun]');
-    const torches = $$<SVGGElement>('[data-torch]').map((t) => ({
-      i: Number(t.dataset.torch),
-      glow: t.querySelector<SVGCircleElement>('[data-torch-glow]')!,
-      flame: t.querySelector<SVGGElement>('[data-torch-flame]')!,
-    }));
-    const line1 = $('[data-line="1"]');
-    const line2 = $('[data-line="2"]');
+    const flood = $('[data-flood]');
     const presents = $('[data-presents]');
+    const hero = $('[data-hero]');
+    const heroImg = $('[data-hero-img]');
+    const lines = $$('[data-line]');
     const titleChars = $$('[data-tchar]');
     const details = $$('[data-details]');
     const cue = $('[data-cue]');
+    const skip = $('[data-skip]');
     const bars = $$('[data-letterbox]');
+    const vignette = $('[data-vignette]');
+    const grain = $('[data-grain]');
     const nav = document.querySelector<HTMLElement>('[data-site-nav]');
 
     const fade = (node: HTMLElement, o: number, y = 0) => {
@@ -96,29 +98,79 @@ export default function Film() {
       node.style.transform = `translate3d(0, ${y}px, 0)`;
       node.style.visibility = o <= 0.001 ? 'hidden' : 'visible';
     };
+    const showWorld = (g: SVGGElement, on: boolean) => (g.style.visibility = on ? 'visible' : 'hidden');
+
+    /* ---------- narrow screens: pull side pieces in, shrink the carved panel ---------- */
+    let spread = 1;
+    const layout = () => {
+      const r = svg.getBoundingClientRect();
+      const halfW = Math.min(800, (900 * r.width) / r.height / 2); // visible half-width in viewBox units
+      spread = Math.max(0.36, halfW / 800);
+      el.querySelectorAll<SVGGElement>('[data-ox]').forEach((g) => {
+        const ox = Number(g.dataset.ox);
+        g.setAttribute('transform', `translate(${(ox * (spread - 1)).toFixed(1)} 0)`);
+      });
+      const { panel } = CHAMBER;
+      const ps = Math.min(1, (halfW * 2 * 0.92) / panel.w);
+      const pcx = panel.x + panel.w / 2;
+      const pcy = panel.y + panel.h / 2;
+      panelGroup.setAttribute('transform', `translate(${pcx} ${pcy}) scale(${ps.toFixed(3)}) translate(${-pcx} ${-pcy})`);
+    };
+
+    /** Fly the camera into `door`: zoom grows by zoom^k per layer while the door slides to the centre. */
+    const flyInto = (layers: { g: SVGGElement; k: number }[], door: readonly number[], zoom: number, t: number) => {
+      const sx = lerp(door[0], 800, t);
+      const sy = lerp(door[1], 450, t);
+      for (const { g, k } of layers) {
+        g.setAttribute('transform', `translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${Math.pow(zoom, k).toFixed(4)}) translate(${-door[0]} ${-door[1]})`);
+      }
+    };
+    const doorX = (d: readonly [number, number], ox: number) => [d[0] + ox * (spread - 1), d[1]] as const;
 
     let entered = reduce;
     let lastP = -1;
 
     const render = (p: number) => {
       lastP = p;
-      /* --- narration --- */
-      const l1 = entered ? 1 - win(p, T.line1Out) : 0;
-      fade(line1, l1, -24 * win(p, T.line1Out));
-      const l2 = win(p, T.line2In) * (1 - win(p, T.line2Out));
-      fade(line2, l2, 18 * (1 - win(p, T.line2In)) - 24 * win(p, T.line2Out));
+
+      /* ---------- narration ---------- */
+      lines.forEach((line, i) => {
+        const w = T.lines[i];
+        const o = i === 0 ? (entered ? 1 - win(p, [w[2], w[3]]) : 0) : band(p, w);
+        fade(line, o, i === 0 ? -14 * win(p, [w[2], w[3]]) : 14 * (1 - win(p, [w[0], w[1]])) - 14 * win(p, [w[2], w[3]]));
+      });
       fade(cue, entered ? 1 - clamp01(p / 0.03) : 0);
+      fade(skip, entered ? 1 - win(p, [T.flood[0] - 0.04, T.flood[0]]) : 0);
 
-      /* --- night -> dawn --- */
-      const swap = win(p, T.swap);
-      night.style.opacity = String(1 - swap);
-      night.style.display = swap >= 1 ? 'none' : '';
-      const nz = 1 + 0.08 * clamp01(p / T.storm[1]);
-      night.setAttribute('transform', `translate(800 600) scale(${nz}) translate(-800 -600)`);
+      /* ---------- A · the kingdom ---------- */
+      const aT = easeIn(win(p, T.doorA));
+      const kingdomOn = p < T.doorA[1];
+      showWorld(kingdom, kingdomOn);
+      if (kingdomOn) {
+        const dk = easeInOut(win(p, T.dusk));
+        dusk.forEach((d) => (d.style.opacity = String(dk)));
+        const door = doorX(kingdomDoor(), -160);
+        // a gentle drift, then the fly-through
+        const drift = 1 + 0.06 * easeInOut(win(p, T.drift));
+        flyInto(kingdomLayers, door, drift * Math.exp(Math.log(14) * aT), aT);
+      }
+      // the dark of the doorway, between the kingdom and the chamber
+      black.style.opacity = String(win(p, [T.doorA[0] + 0.045, T.doorA[1] - 0.005]) * (1 - win(p, T.chamberIn)));
 
-      /* --- sandstorm --- */
+      /* ---------- B · the chamber ---------- */
+      const chamberOn = p >= T.doorA[1] - 0.01 && p < T.swap;
+      showWorld(chamber, chamberOn);
+      if (chamberOn) {
+        const ci = easeOut(win(p, T.chamberIn));
+        chamber.setAttribute('transform', `translate(800 450) scale(${lerp(1.35, 1, ci).toFixed(4)}) translate(-800 -450)`);
+        const cv = win(p, T.carve);
+        const { panel } = CHAMBER;
+        carve.forEach((r, i) => r.setAttribute('width', (panel.w * easeInOut(clamp01(cv * 2 - i))).toFixed(1)));
+      }
+
+      /* ---------- sandstorm: centuries pass ---------- */
       const q = win(p, T.storm);
-      storm.style.display = q <= 0 || q >= 1 ? 'none' : '';
+      storm.style.display = q > 0 && q < 1 ? '' : 'none';
       if (q > 0 && q < 1) {
         const travel = STORM_LEN + 1900;
         for (const { b, d, i } of bands) {
@@ -128,81 +180,67 @@ export default function Film() {
         wisps.setAttribute('transform', `translate(${(1600 - (STORM_LEN + 2600) * q).toFixed(1)} 0)`);
       }
 
-      /* --- dawn camera --- */
-      dawn.style.display = swap <= 0 || win(p, T.interiorIn) >= 1 ? 'none' : '';
-      const a = easeInOut(win(p, T.approach));
-      const o = easeOut(win(p, T.doorOpen));
-      const dv = easeIn(win(p, T.dive));
-      const drift = 0.06 * win(p, [T.swap[0], T.approach[0]]);
-      const zoom = Math.exp(lerp(Math.log(1 + drift), Math.log(3.6), a) + Math.log(1.25) * o + Math.log(12) * dv);
-      const sx = DOOR.cx;
-      const sy = lerp(DOOR.cy, 470, Math.max(a, 0));
-      for (const { g, k, key } of layers) {
-        const s = Math.pow(zoom, k);
-        if (s > 90) {
-          g.style.display = 'none';
-          continue;
-        }
-        g.style.display = '';
-        g.setAttribute('transform', `translate(${sx} ${sy.toFixed(2)}) scale(${s.toFixed(4)}) translate(${-DOOR.cx} ${-DOOR.cy})`);
-        if (key === 'fg' || key === 'monuments') g.style.opacity = String(1 - win(zoom, [2.2, 4]));
+      /* ---------- C · the ruins at night ---------- */
+      const ruinsOn = p >= T.swap && p < T.flood[1];
+      showWorld(ruins, ruinsOn);
+      if (ruinsOn) {
+        const cT = easeIn(win(p, T.doorC));
+        const drift = 1 + 0.08 * easeInOut(win(p, T.ruinsDrift));
+        flyInto(ruinsLayers, ruinsDoor(), drift * Math.exp(Math.log(12) * cT), cT);
+        const tl = win(p, T.torches);
+        torchGlows.forEach((g, i) => {
+          // light from the outside in: 0, 3, then 1, 2
+          const order = [0, 2, 3, 1][i];
+          const t = clamp01(tl * 4 - order);
+          g.style.opacity = String(t);
+          torchImgs[i].style.filter = `brightness(${lerp(0.3, 1, t).toFixed(3)})`;
+        });
+        const gl = easeInOut(win(p, T.doorGlow));
+        doorGlow.style.opacity = String(gl);
+        doorGlow.setAttribute('rx', (90 + 60 * gl).toFixed(1));
+        doorGlow.setAttribute('ry', (110 + 70 * gl).toFixed(1));
+        rays.style.opacity = String(gl * 0.9);
       }
-      const rise = easeOut(win(p, T.sunRise));
-      sun.setAttribute('transform', `translate(0 ${lerp(760, 330, rise).toFixed(1)})`);
 
-      /* --- door --- */
-      slab.setAttribute('transform', `translate(0 ${(-108 * o).toFixed(1)})`);
-      glow.style.opacity = String(o);
-      spill.style.opacity = String(o * 0.9);
-      const puff = win(p, [T.doorOpen[0], T.doorOpen[1] + 0.04]);
-      dust.style.opacity = String(Math.sin(Math.PI * puff) * 0.7);
-      dustDots.forEach((c, i) => {
-        const dir = i % 2 ? 1 : -1;
-        c.setAttribute('transform', `translate(${(dir * 22 * puff * (1 + i * 0.2)).toFixed(1)} ${(-18 * puff).toFixed(1)}) `);
-      });
-
-      /* --- presents --- */
-      const pr = win(p, T.presentsIn) * (1 - win(p, T.presentsOut));
-      fade(presents, pr, 16 * (1 - win(p, T.presentsIn)) - 20 * win(p, T.presentsOut));
-
-      /* --- interior --- */
-      const ii = win(p, T.interiorIn);
-      interior.style.opacity = String(ii);
-      interior.style.display = ii <= 0 ? 'none' : '';
-      const ic = 1 + 0.16 * easeOut(win(p, [T.interiorIn[0], 1]));
-      interiorCam.setAttribute('transform', `translate(${VP[0]} ${VP[1]}) scale(${ic.toFixed(4)}) translate(${-VP[0]} ${-VP[1]})`);
-      const tw = win(p, T.torches);
-      for (const t of torches) {
-        const lit = clamp01(tw * 4 - (t.i - 1)); // near pair first, rushing to the back wall
-        t.glow.style.opacity = String(lit * 0.9);
-        t.flame.style.opacity = String(lit);
-      }
-      dark.style.opacity = String(lerp(0.88, 0.12, tw));
+      /* ---------- the light, "presents", then the hero ---------- */
+      const heroT = win(p, T.heroIn);
+      flood.style.opacity = String(easeIn(win(p, T.flood)) * (1 - heroT));
+      fade(presents, band(p, T.presents), 16 * (1 - win(p, [T.presents[0], T.presents[1]])) - 20 * win(p, [T.presents[2], T.presents[3]]));
+      const heroOn = p >= T.heroIn[0];
+      hero.style.visibility = heroOn ? 'visible' : 'hidden';
+      heroImg.style.transform = `scale(${lerp(1.12, 1, easeOut(win(p, T.heroSettle))).toFixed(4)})`;
       const ti = win(p, T.title);
-      backGlow.style.opacity = String(ti);
-      wingedSun.style.opacity = String(0.35 + 0.65 * ti);
       titleChars.forEach((c, i) => {
-        const t = clamp01(ti * 1.6 - i * 0.09);
+        const t = clamp01(ti * 1.6 - i * 0.07);
         c.style.opacity = String(t);
         c.style.transform = `translate3d(0, ${(1 - easeOut(t)) * 40}px, 0)`;
-        c.style.filter = `blur(${((1 - t) * 8).toFixed(1)}px)`;
       });
       const dt = win(p, T.details);
-      details.forEach((d, i) => fade(d, clamp01(dt * 1.5 - i * 0.2), 14 * (1 - dt)));
+      details.forEach((d, i) => fade(d, clamp01(dt * 1.5 - i * 0.25), 14 * (1 - dt)));
 
-      /* --- chrome --- */
-      const lb = 1 - win(p, T.letterbox);
-      bars.forEach((b) => (b.style.transform = `scaleY(${lb})`));
+      /* ---------- chrome ---------- */
+      const co = win(p, T.flood);
+      bars.forEach((bar) => (bar.style.transform = `scaleY(${1 - co})`));
+      vignette.style.opacity = String(1 - co);
+      grain.style.opacity = String(0.08 * (1 - co));
       if (nav) {
-        const show = p >= T.letterbox[0] || p >= 0.999;
-        nav.style.opacity = show ? '1' : '0';
-        nav.style.pointerEvents = show ? '' : 'none';
+        const on = p >= T.navOn || p >= 0.999;
+        nav.style.opacity = on ? '1' : '0';
+        nav.style.pointerEvents = on ? '' : 'none';
       }
     };
+
+    layout();
+    const onResize = () => {
+      layout();
+      render(Math.max(0, lastP));
+    };
+    window.addEventListener('resize', onResize);
 
     if (reduce) {
       render(1);
       return () => {
+        window.removeEventListener('resize', onResize);
         if (nav) {
           nav.style.opacity = '';
           nav.style.pointerEvents = '';
@@ -219,14 +257,31 @@ export default function Film() {
       onLeave: () => render(1),
     });
 
+    /* Skip intro: cut into the light of the doorway, then glide onto the hero so the title still plays. */
+    const onSkip = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const len = el.offsetHeight - window.innerHeight;
+      const lenis = getLenis();
+      if (lenis) {
+        lenis.scrollTo(top + len * T.flood[1], { immediate: true, force: true });
+        lenis.scrollTo(top + len, { duration: 2.6, easing: easeOut, force: true });
+      } else {
+        window.scrollTo(0, top + len);
+      }
+    };
+    skip.addEventListener('click', onSkip);
+
     const onEnter = () => {
       entered = true;
-      gsap.fromTo([line1, cue], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 2, ease: 'power3.out', stagger: 0.6, onComplete: () => render(lastP) });
+      [lines[0], cue, skip].forEach((n) => (n.style.visibility = 'visible'));
+      gsap.fromTo([lines[0], cue, skip], { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.8, ease: 'expo.out', stagger: 0.5, onComplete: () => render(lastP) });
     };
     window.addEventListener('leadcs:enter', onEnter);
 
     return () => {
       st.kill();
+      skip.removeEventListener('click', onSkip);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('leadcs:enter', onEnter);
       if (nav) {
         nav.style.opacity = '';
@@ -235,100 +290,136 @@ export default function Film() {
     };
   }, []);
 
-  const onRegister = (e: React.MouseEvent) => {
-    if (SITE.registerUrl.startsWith('#')) {
-      e.preventDefault();
-      scrollToTarget(SITE.registerUrl);
-    }
+  const toAbout = (e: React.MouseEvent) => {
+    e.preventDefault();
+    scrollToTarget('#about');
+  };
+  const toHash = (href: string) => (e: React.MouseEvent) => {
+    if (!href.startsWith('#')) return;
+    e.preventDefault();
+    scrollToTarget(href);
   };
 
   return (
     <section id="home" ref={root} aria-label={`${SITE.name} ${SITE.edition}`} className="film relative bg-night">
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
-          <g data-dawn>
-            {DAWN_LAYERS.map((l) => (
-              <g key={l.key} data-layer={l.key} data-k={l.k}>
-                {l.key === 'sun' ? <g>{l.el}</g> : l.el}
-              </g>
-            ))}
+      <div className="sticky top-0 h-[100svh] w-full overflow-clip bg-[#140b07]">
+        {/* the three worlds */}
+        <svg data-worlds viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <g data-ruins style={{ visibility: 'hidden' }}>
+            <RuinsWorld />
           </g>
-          <g data-night>
-            <NightScene />
+          <g data-chamber style={{ visibility: 'hidden' }}>
+            <ChamberWorld />
           </g>
-          <g data-interior style={{ display: 'none' }}>
-            <g data-interior-cam>
-              <InteriorScene />
-            </g>
+          <g data-kingdom>
+            <KingdomWorld />
           </g>
-          <g data-storm style={{ display: 'none' }}>
-            <Sandstorm />
-          </g>
+        </svg>
+        <div aria-hidden="true" data-black className="pointer-events-none absolute inset-0 bg-[#0d0604] opacity-0" />
+
+        {/* the hero we land on (main branch poster) */}
+        <div data-hero className="absolute inset-0" style={{ visibility: 'hidden' }}>
+          <img data-hero-img src={SITE.heroBgSrc} alt="" className="absolute inset-0 h-full w-full object-cover object-bottom will-change-transform" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{ background: 'linear-gradient(180deg, rgba(18,12,8,0.28) 0%, rgba(18,12,8,0) 24%, rgba(18,12,8,0) 74%, #120c08 100%)' }}
+          />
+        </div>
+
+        {/* sandstorm: centuries pass */}
+        <svg data-storm viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" style={{ display: 'none' }} aria-hidden="true">
+          <Sandstorm />
         </svg>
 
         {/* film look */}
-        <div aria-hidden="true" className="film-vignette pointer-events-none absolute inset-0" />
-        <div aria-hidden="true" className="film-grain pointer-events-none absolute -inset-[50%]" />
-        <div aria-hidden="true" data-letterbox className="absolute inset-x-0 top-0 h-[7vh] origin-top bg-[#070403]" />
-        <div aria-hidden="true" data-letterbox className="absolute inset-x-0 bottom-0 h-[7vh] origin-bottom bg-[#070403]" />
+        <div aria-hidden="true" data-vignette className="film-vignette pointer-events-none absolute inset-0" />
+        <div aria-hidden="true" data-grain className="film-grain pointer-events-none absolute -inset-[50%]" />
+        <div aria-hidden="true" data-letterbox className="absolute inset-x-0 top-0 h-[6vh] origin-top bg-[#070403]" />
+        <div aria-hidden="true" data-letterbox className="absolute inset-x-0 bottom-0 h-[6vh] origin-bottom bg-[#070403]" />
+        <button
+          type="button"
+          data-skip
+          className="eyebrow absolute bottom-0 right-[4vw] z-20 flex h-[6vh] min-h-[36px] items-center gap-2 text-papyrus/60 opacity-0 transition-colors duration-500 hover:text-gold"
+          style={{ visibility: 'hidden' }}
+        >
+          Skip intro
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
 
-        {/* narration */}
-        <div className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center">
-          <p data-line="1" className="film-line col-start-1 row-start-1 max-w-[22ch] opacity-0 md:max-w-[34ch]">
-            {FILM.narration[0]}
-          </p>
-          <p data-line="2" className="film-line col-start-1 row-start-1 max-w-[22ch] opacity-0 md:max-w-[34ch]">
-            {FILM.narration[1]}
-          </p>
+        {/* narration, as subtitles */}
+        <div className="film-subs pointer-events-none absolute inset-x-0 bottom-0 grid h-[34vh] place-items-end justify-items-center px-6 pb-[calc(6vh+4.5vh)] text-center">
+          {FILM.narration.map((line, i) => (
+            <p key={i} data-line className="film-line col-start-1 row-start-1 max-w-[24ch] opacity-0 md:max-w-[38ch]">
+              {line}
+            </p>
+          ))}
         </div>
 
-        {/* presents */}
-        <div data-presents className="pointer-events-none absolute inset-x-0 top-[13%] flex flex-col items-center px-6 text-center opacity-0">
-          <span className="font-monument text-[clamp(1.5rem,3.6vw,3.2rem)] font-semibold uppercase tracking-[0.12em] text-[#3B180C]">{FILM.presenter}</span>
-          <span className="mt-1 font-monument text-[clamp(1rem,1.8vw,1.5rem)] italic tracking-[0.3em] text-[#8C4220]">presents</span>
+        {/* the light from the doorway, and "presents" inside it */}
+        <div aria-hidden="true" data-flood className="pointer-events-none absolute inset-0 bg-[#F8EFD2] opacity-0" />
+        <div data-presents className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-6 text-center opacity-0">
+          <span className="font-monument text-[clamp(1.4rem,3.4vw,3rem)] font-semibold uppercase tracking-[0.1em] text-[#45190F]">{FILM.presenter}</span>
+          <span className="mt-2 font-monument text-[clamp(1rem,1.8vw,1.5rem)] italic tracking-[0.3em] text-[#B0662B]">presents</span>
         </div>
 
-        {/* title, on the back wall of the hall */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
-          <span data-details className="font-monument text-[clamp(0.7rem,1vw,0.85rem)] font-semibold uppercase tracking-[0.34em] text-gold/90 opacity-0">
-            {FILM.presenter} presents
-          </span>
-          <h1 className="film-title mt-3 font-display text-[clamp(3.4rem,9vw,8rem)] leading-[0.95] tracking-[0.06em]" aria-label={`${SITE.name} ${SITE.edition}`}>
+        {/* hero title (same as the main-branch hero) */}
+        <div className="pointer-events-none absolute inset-x-0 top-[clamp(92px,14vh,165px)] z-10 flex flex-col items-center px-6 text-center">
+          <h1 className="font-display text-[clamp(3.2rem,8.4vw,7.2rem)] font-normal uppercase leading-[0.95] tracking-[0.06em] text-ink" aria-label={`${SITE.name} ${SITE.edition}`}>
             <span aria-hidden="true">
-              {TITLE.split('').map((c, i) => (
+              {'Lead CS'.split('').map((c, i) => (
                 <span key={i} data-tchar className="inline-block opacity-0">
                   {c === ' ' ? ' ' : c}
                 </span>
               ))}
-              <span data-tchar className="ml-[0.25em] inline-block text-[#F59A3C] opacity-0">
+              <span data-tchar className="text-gold-bronze ml-[0.25em] inline-block opacity-0">
                 {SITE.edition}
               </span>
             </span>
           </h1>
-          <p data-details className="mt-4 font-body text-[clamp(0.85rem,1.2vw,1.05rem)] font-semibold uppercase tracking-[0.2em] text-papyrus/90 opacity-0">
+          <p data-details className="mt-4 font-body text-[clamp(0.9rem,1.25vw,1.1rem)] font-semibold uppercase tracking-[0.2em] text-ink/85 opacity-0">
             {SITE.tagline}
-            <span className="mx-3 text-gold">·</span>
+            <span className="mx-3 text-[#8c5214]">·</span>
             {SITE.dates}
           </p>
-          <a
-            ref={cta}
-            data-details
-            href={SITE.registerUrl}
-            onClick={onRegister}
-            className="pointer-events-auto mt-8 inline-flex items-center gap-2 rounded-full border border-gold/80 bg-gold/10 px-7 py-3 font-monument text-sm font-semibold uppercase tracking-[0.2em] text-papyrus opacity-0 backdrop-blur-[2px] transition-colors duration-300 hover:bg-gold hover:text-night"
-          >
-            Claim your place
+        </div>
+        <div className="absolute inset-x-0 bottom-[max(4vh,22px)] z-10 flex flex-col items-center">
+          <div data-details className="mb-[clamp(1.75rem,6vh,4rem)] flex items-center gap-3 opacity-0 md:gap-4">
+            <a
+              href={SITE.registerUrl}
+              onClick={toHash(SITE.registerUrl)}
+              className="btn-gold inline-flex h-12 items-center rounded-full px-8 font-nav text-[12px] font-semibold uppercase tracking-[0.24em] md:h-14 md:px-11 md:text-[13px]"
+            >
+              Register
+            </a>
+            <a
+              href="#merch"
+              onClick={toHash('#merch')}
+              className="inline-flex h-12 items-center rounded-full border border-papyrus/50 bg-night/35 px-8 font-nav text-[12px] font-semibold uppercase tracking-[0.24em] text-papyrus backdrop-blur-[3px] transition-[background-color,border-color,color] duration-700 ease-[var(--ease-expo)] hover:border-papyrus hover:bg-papyrus hover:text-ink md:h-14 md:px-11 md:text-[13px]"
+            >
+              Merch
+            </a>
+          </div>
+          <a data-details href="#about" onClick={toAbout} className="group flex flex-col items-center gap-2.5 text-center opacity-0">
+            <span className="grid h-14 w-14 place-items-center rounded-full border border-gold/85 bg-night/20 text-papyrus backdrop-blur-[2px] transition-[border-color,background-color,transform] duration-500 group-hover:scale-105 group-hover:border-gold group-hover:bg-gold/15">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="scroll-arrow-bob">
+                <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <span className="font-body text-[13px] font-medium tracking-[0.03em] text-papyrus/90 transition-colors duration-300 group-hover:text-gold">Scroll to continue</span>
           </a>
         </div>
 
-        {/* scroll cue */}
-        <div data-cue className="pointer-events-none absolute inset-x-0 bottom-[calc(7vh+22px)] flex flex-col items-center gap-2.5 opacity-0">
-          <span className="grid h-14 w-14 place-items-center rounded-full border border-gold/70 text-papyrus">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="scroll-arrow-bob">
+        {/* first scroll cue */}
+        <div data-cue className="pointer-events-none absolute right-[4vw] top-[calc(6vh+20px)] flex items-center gap-2.5 opacity-0">
+          <span className="font-body text-[12px] font-medium tracking-[0.03em] text-papyrus/85">Scroll to begin</span>
+          <span className="grid h-9 w-9 place-items-center rounded-full border border-gold/70 text-papyrus">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="scroll-arrow-bob">
               <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
-          <span className="font-body text-[13px] font-medium tracking-[0.03em] text-papyrus/85">Scroll to begin the journey</span>
         </div>
       </div>
     </section>

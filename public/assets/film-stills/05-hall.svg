@@ -1,0 +1,408 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <title>The hall of torches</title>
+  <defs>
+    <radialGradient id="f-torch">
+      <stop offset="0" stop-color="#FFD58A" stop-opacity="0.95" />
+      <stop offset="0.3" stop-color="#F59A3C" stop-opacity="0.45" />
+      <stop offset="1" stop-color="#F59A3C" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="f-back-glow" cx="800" cy="440" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7B455" stop-opacity="0.55" />
+      <stop offset="1" stop-color="#F7B455" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <g id="f-layer-chamber" inkscape:groupmode="layer" inkscape:label="Chamber">
+    <rect x="-400" y="-400" width="2400" height="1700" fill="#1B0D06" />
+    <path d="M-200 -120 L1800 -120 L1200 205 L400 205 Z" fill="#2A140B" />
+    <path d="M-200 1040 L1800 1040 L1200 675 L400 675 Z" fill="#3A1C0E" />
+    <path d="M540 1040 L1060 1040 L870 675 L730 675 Z" fill="#4B2512" />
+    <path d="M-200 -120 L400 205 L400 675 L-200 1040 Z" fill="#5B2A14" />
+    <path d="M1800 -120 L1200 205 L1200 675 L1800 1040 Z" fill="#4B2210" />
+  </g>
+  <g id="f-layer-wall-friezes" inkscape:groupmode="layer" inkscape:label="Wall friezes">
+    <g>
+      <g transform="matrix(2.28 0.81548 0 7.888 -200 65.6)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+      <g transform="matrix(-2.28 0.81548 0 7.888 1800 65.6)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+    </g>
+    <g>
+      <g transform="matrix(1.44 0.5150400000000002 0 6.105039999999999 28 147.148)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+      <g transform="matrix(-1.44 0.5150400000000002 0 6.105039999999999 1572 147.148)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+    </g>
+    <g>
+      <g transform="matrix(0.96 0.34335999999999983 0 4.97896 172 198.65200000000002)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+      <g transform="matrix(-0.96 0.34335999999999983 0 4.97896 1428 198.65200000000002)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+    </g>
+    <g>
+      <g transform="matrix(0.72 0.2575200000000001 0 4.228239999999999 268 232.988)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+      <g transform="matrix(-0.72 0.2575200000000001 0 4.228239999999999 1332 232.988)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+    </g>
+    <g>
+      <g transform="matrix(0.6 0.2145999999999998 0 3.6652 340 258.74)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+      <g transform="matrix(-0.6 0.2145999999999998 0 3.6652 1260 258.74)">
+        <rect x="0" y="-3" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <rect x="0" y="100" width="100" height="3" fill="#E8B243" opacity="0.8" />
+        <g transform="translate(0 22)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 55)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+        <g transform="translate(0 88)" fill="none" stroke="#E8B243" opacity=".55" stroke-width="1.5">
+          <path d="M-7 -4Q0 -12 7 -4Q0 2 -7 -4ZM-2 1H5" transform="translate(16 0)" />
+          <path d="M0 1V-6C-8 -18 8 -18 0 -6M-5 -4H5" transform="translate(38 0)" />
+          <path d="M-7 0L-2 -3 2 -12 6 -10 8 -7 4 -8 2 0Z" transform="translate(60 0)" />
+          <path d="M-6 -2L0 -13 6 -2Z" transform="translate(82 0)" />
+        </g>
+      </g>
+    </g>
+  </g>
+  <g id="f-layer-sanctuary" inkscape:groupmode="layer" inkscape:label="Sanctuary">
+    <rect x="400" y="205" width="800" height="470" fill="#6B3318" />
+    <rect x="414" y="219" width="772" height="442" fill="none" stroke="#E8B243" stroke-width="3" opacity="0.7" />
+    <circle data-back-glow="true" cx="800" cy="440" r="420" fill="url(#f-back-glow)" opacity="1" />
+    <g data-winged-sun="true" fill="#E8B243" opacity="0.35">
+      <circle cx="800" cy="263" r="20" />
+      <path d="M776 263 q-60 -26 -130 -6 q50 4 70 14 q-40 0 -62 12 q70 -4 122 -6z" />
+      <path d="M824 263 q60 -26 130 -6 q-50 4 -70 14 q40 0 62 12 q-70 -4 -122 -6z" />
+    </g>
+  </g>
+  <g id="f-layer-pillars" inkscape:groupmode="layer" inkscape:label="Pillars">
+    <g>
+      <g>
+        <rect x="28" y="3.5" width="92.64" height="897.8" fill="#7A3A1A" />
+        <rect x="94.7008" y="3.5" width="25.939200000000003" height="897.8" fill="#5A2A12" />
+        <rect x="11.3248" y="3.5" width="125.99040000000001" height="62.846000000000004" fill="#8C4620" />
+        <rect x="11.3248" y="66.346" width="125.99040000000001" height="11.31228" fill="#E8B243" opacity="0.7" />
+        <rect x="18.735999999999997" y="851.0232" width="111.16799999999999" height="50.27680000000001" fill="#5A2A12" />
+      </g>
+      <g>
+        <rect x="1479.36" y="3.5" width="92.64" height="897.8" fill="#7A3A1A" />
+        <rect x="1479.36" y="3.5" width="25.939200000000003" height="897.8" fill="#5A2A12" />
+        <rect x="1462.6848" y="3.5" width="125.99040000000001" height="62.846000000000004" fill="#8C4620" />
+        <rect x="1462.6848" y="66.346" width="125.99040000000001" height="11.31228" fill="#E8B243" opacity="0.7" />
+        <rect x="1470.096" y="851.0232" width="111.16799999999999" height="50.27680000000001" fill="#5A2A12" />
+      </g>
+    </g>
+    <g>
+      <g>
+        <rect x="172" y="81.5" width="75.36" height="732.2" fill="#7A3A1A" />
+        <rect x="226.2592" y="81.5" width="21.100800000000003" height="732.2" fill="#5A2A12" />
+        <rect x="158.4352" y="81.5" width="102.48960000000001" height="51.254000000000005" fill="#8C4620" />
+        <rect x="158.4352" y="132.75400000000002" width="102.48960000000001" height="9.22572" fill="#E8B243" opacity="0.7" />
+        <rect x="164.464" y="772.6968" width="90.432" height="41.00320000000001" fill="#5A2A12" />
+      </g>
+      <g>
+        <rect x="1352.64" y="81.5" width="75.36" height="732.2" fill="#7A3A1A" />
+        <rect x="1352.64" y="81.5" width="21.100800000000003" height="732.2" fill="#5A2A12" />
+        <rect x="1339.0752" y="81.5" width="102.48960000000001" height="51.254000000000005" fill="#8C4620" />
+        <rect x="1339.0752" y="132.75400000000002" width="102.48960000000001" height="9.22572" fill="#E8B243" opacity="0.7" />
+        <rect x="1345.104" y="772.6968" width="90.432" height="41.00320000000001" fill="#5A2A12" />
+      </g>
+    </g>
+    <g>
+      <g>
+        <rect x="268" y="133.5" width="63.839999999999996" height="621.8" fill="#7A3A1A" />
+        <rect x="313.96479999999997" y="133.5" width="17.8752" height="621.8" fill="#5A2A12" />
+        <rect x="256.5088" y="133.5" width="86.8224" height="43.526" fill="#8C4620" />
+        <rect x="256.5088" y="177.026" width="86.8224" height="7.8346800000000005" fill="#E8B243" opacity="0.7" />
+        <rect x="261.616" y="720.4792" width="76.60799999999999" height="34.820800000000006" fill="#5A2A12" />
+      </g>
+      <g>
+        <rect x="1268.16" y="133.5" width="63.839999999999996" height="621.8" fill="#7A3A1A" />
+        <rect x="1268.16" y="133.5" width="17.8752" height="621.8" fill="#5A2A12" />
+        <rect x="1256.6688000000001" y="133.5" width="86.8224" height="43.526" fill="#8C4620" />
+        <rect x="1256.6688000000001" y="177.026" width="86.8224" height="7.8346800000000005" fill="#E8B243" opacity="0.7" />
+        <rect x="1261.776" y="720.4792" width="76.60799999999999" height="34.820800000000006" fill="#5A2A12" />
+      </g>
+    </g>
+    <g>
+      <g>
+        <rect x="340" y="172.5" width="55.199999999999996" height="539" fill="#7A3A1A" />
+        <rect x="379.74399999999997" y="172.5" width="15.456" height="539" fill="#5A2A12" />
+        <rect x="330.064" y="172.5" width="75.072" height="37.730000000000004" fill="#8C4620" />
+        <rect x="330.064" y="210.23000000000002" width="75.072" height="6.7914" fill="#E8B243" opacity="0.7" />
+        <rect x="334.48" y="681.316" width="66.24" height="30.184000000000005" fill="#5A2A12" />
+      </g>
+      <g>
+        <rect x="1204.8" y="172.5" width="55.199999999999996" height="539" fill="#7A3A1A" />
+        <rect x="1204.8" y="172.5" width="15.456" height="539" fill="#5A2A12" />
+        <rect x="1194.864" y="172.5" width="75.072" height="37.730000000000004" fill="#8C4620" />
+        <rect x="1194.864" y="210.23000000000002" width="75.072" height="6.7914" fill="#E8B243" opacity="0.7" />
+        <rect x="1199.28" y="681.316" width="66.24" height="30.184000000000005" fill="#5A2A12" />
+      </g>
+    </g>
+  </g>
+  <g id="f-layer-ambient-shade" inkscape:groupmode="layer" inkscape:label="Ambient shade">
+    <rect data-interior-dark="true" x="-400" y="-400" width="2400" height="1700" fill="#0E0603" opacity=".10" />
+  </g>
+  <g id="f-layer-torches" inkscape:groupmode="layer" inkscape:label="Torches">
+    <g data-torch="1" transform="translate(166.96 398.532) scale(0.677)">
+      <circle data-torch-glow="true" r="170" fill="url(#f-torch)" opacity=".9" />
+      <path d="M-9 0 L9 0 L5 42 L-5 42 Z" fill="#3B180C" />
+      <rect x="-14" y="-6" width="28" height="9" rx="2" fill="#8C5214" />
+      <g data-torch-flame="true" opacity="1">
+        <path class="torch-flame" d="M0 -64 C14 -44 20 -28 14 -14 C10 -4 -10 -4 -14 -14 C-20 -28 -10 -40 0 -64 Z" fill="#F59A3C" />
+        <path class="torch-flame torch-flame--inner" d="M0 -42 C7 -32 10 -22 7 -14 C4 -8 -4 -8 -7 -14 C-10 -22 -5 -30 0 -42 Z" fill="#FFE2A3" />
+      </g>
+    </g>
+    <g data-torch="1" transform="translate(1433.04 398.532) scale(0.677)">
+      <circle data-torch-glow="true" r="170" fill="url(#f-torch)" opacity=".9" />
+      <path d="M-9 0 L9 0 L5 42 L-5 42 Z" fill="#3B180C" />
+      <rect x="-14" y="-6" width="28" height="9" rx="2" fill="#8C5214" />
+      <g data-torch-flame="true" opacity="1">
+        <path class="torch-flame" d="M0 -64 C14 -44 20 -28 14 -14 C10 -4 -10 -4 -14 -14 C-20 -28 -10 -40 0 -64 Z" fill="#F59A3C" />
+        <path class="torch-flame torch-flame--inner" d="M0 -42 C7 -32 10 -22 7 -14 C4 -8 -4 -8 -7 -14 C-10 -22 -5 -30 0 -42 Z" fill="#FFE2A3" />
+      </g>
+    </g>
+    <g data-torch="2" transform="translate(285.03999999999996 403.668) scale(0.473)">
+      <circle data-torch-glow="true" r="170" fill="url(#f-torch)" opacity=".9" />
+      <path d="M-9 0 L9 0 L5 42 L-5 42 Z" fill="#3B180C" />
+      <rect x="-14" y="-6" width="28" height="9" rx="2" fill="#8C5214" />
+      <g data-torch-flame="true" opacity="1">
+        <path class="torch-flame" d="M0 -64 C14 -44 20 -28 14 -14 C10 -4 -10 -4 -14 -14 C-20 -28 -10 -40 0 -64 Z" fill="#F59A3C" />
+        <path class="torch-flame torch-flame--inner" d="M0 -42 C7 -32 10 -22 7 -14 C4 -8 -4 -8 -7 -14 C-10 -22 -5 -30 0 -42 Z" fill="#FFE2A3" />
+      </g>
+    </g>
+    <g data-torch="2" transform="translate(1314.96 403.668) scale(0.473)">
+      <circle data-torch-glow="true" r="170" fill="url(#f-torch)" opacity=".9" />
+      <path d="M-9 0 L9 0 L5 42 L-5 42 Z" fill="#3B180C" />
+      <rect x="-14" y="-6" width="28" height="9" rx="2" fill="#8C5214" />
+      <g data-torch-flame="true" opacity="1">
+        <path class="torch-flame" d="M0 -64 C14 -44 20 -28 14 -14 C10 -4 -10 -4 -14 -14 C-20 -28 -10 -40 0 -64 Z" fill="#F59A3C" />
+        <path class="torch-flame torch-flame--inner" d="M0 -42 C7 -32 10 -22 7 -14 C4 -8 -4 -8 -7 -14 C-10 -22 -5 -30 0 -42 Z" fill="#FFE2A3" />
+      </g>
+    </g>
+    <g data-torch="3" transform="translate(363.76 407.092) scale(0.33699999999999997)">
+      <circle data-torch-glow="true" r="170" fill="url(#f-torch)" opacity=".9" />
+      <path d="M-9 0 L9 0 L5 42 L-5 42 Z" fill="#3B180C" />
+      <rect x="-14" y="-6" width="28" height="9" rx="2" fill="#8C5214" />
+      <g data-torch-flame="true" opacity="1">
+        <path class="torch-flame" d="M0 -64 C14 -44 20 -28 14 -14 C10 -4 -10 -4 -14 -14 C-20 -28 -10 -40 0 -64 Z" fill="#F59A3C" />
+        <path class="torch-flame torch-flame--inner" d="M0 -42 C7 -32 10 -22 7 -14 C4 -8 -4 -8 -7 -14 C-10 -22 -5 -30 0 -42 Z" fill="#FFE2A3" />
+      </g>
+    </g>
+    <g data-torch="3" transform="translate(1236.24 407.092) scale(0.33699999999999997)">
+      <circle data-torch-glow="true" r="170" fill="url(#f-torch)" opacity=".9" />
+      <path d="M-9 0 L9 0 L5 42 L-5 42 Z" fill="#3B180C" />
+      <rect x="-14" y="-6" width="28" height="9" rx="2" fill="#8C5214" />
+      <g data-torch-flame="true" opacity="1">
+        <path class="torch-flame" d="M0 -64 C14 -44 20 -28 14 -14 C10 -4 -10 -4 -14 -14 C-20 -28 -10 -40 0 -64 Z" fill="#F59A3C" />
+        <path class="torch-flame torch-flame--inner" d="M0 -42 C7 -32 10 -22 7 -14 C4 -8 -4 -8 -7 -14 C-10 -22 -5 -30 0 -42 Z" fill="#FFE2A3" />
+      </g>
+    </g>
+    <g data-torch="4" transform="translate(422.8 409.65999999999997) scale(0.235)">
+      <circle data-torch-glow="true" r="170" fill="url(#f-torch)" opacity=".9" />
+      <path d="M-9 0 L9 0 L5 42 L-5 42 Z" fill="#3B180C" />
+      <rect x="-14" y="-6" width="28" height="9" rx="2" fill="#8C5214" />
+      <g data-torch-flame="true" opacity="1">
+        <path class="torch-flame" d="M0 -64 C14 -44 20 -28 14 -14 C10 -4 -10 -4 -14 -14 C-20 -28 -10 -40 0 -64 Z" fill="#F59A3C" />
+        <path class="torch-flame torch-flame--inner" d="M0 -42 C7 -32 10 -22 7 -14 C4 -8 -4 -8 -7 -14 C-10 -22 -5 -30 0 -42 Z" fill="#FFE2A3" />
+      </g>
+    </g>
+    <g data-torch="4" transform="translate(1177.2 409.65999999999997) scale(0.235)">
+      <circle data-torch-glow="true" r="170" fill="url(#f-torch)" opacity=".9" />
+      <path d="M-9 0 L9 0 L5 42 L-5 42 Z" fill="#3B180C" />
+      <rect x="-14" y="-6" width="28" height="9" rx="2" fill="#8C5214" />
+      <g data-torch-flame="true" opacity="1">
+        <path class="torch-flame" d="M0 -64 C14 -44 20 -28 14 -14 C10 -4 -10 -4 -14 -14 C-20 -28 -10 -40 0 -64 Z" fill="#F59A3C" />
+        <path class="torch-flame torch-flame--inner" d="M0 -42 C7 -32 10 -22 7 -14 C4 -8 -4 -8 -7 -14 C-10 -22 -5 -30 0 -42 Z" fill="#FFE2A3" />
+      </g>
+    </g>
+  </g>
+</svg>

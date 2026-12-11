@@ -97,15 +97,15 @@ function MerchCard({ item }: { item: MerchItem }) {
   const backColor = item.altColor;
   return (
     <li data-merch className="group flex flex-col">
-      <div className="relative aspect-square overflow-hidden rounded-[32px] bg-papyrus-deep">
-        <div className="absolute inset-0 rounded-[32px] bg-[radial-gradient(circle_at_50%_40%,rgba(243,183,94,0.45),transparent_62%)]" />
+      <div className="relative aspect-square overflow-hidden rounded-md bg-papyrus-deep">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(243,183,94,0.35),transparent_62%)]" />
         <div className={`absolute inset-[8%] transition-[opacity,transform] duration-700 ease-[var(--ease-expo)] ${flipped ? 'scale-95 opacity-0' : 'opacity-100 md:group-hover:scale-95 md:group-hover:opacity-0'}`}>
           {item.images ? <img src={item.images[0]} alt="" className="h-full w-full object-contain" /> : <MerchArt kind={item.kind} side="front" color={item.color} />}
         </div>
         <div className={`absolute inset-[8%] transition-[opacity,transform] duration-700 ease-[var(--ease-expo)] ${flipped ? 'scale-100 opacity-100' : 'scale-105 opacity-0 md:group-hover:scale-100 md:group-hover:opacity-100'}`}>
           {item.images ? <img src={item.images[1]} alt="" className="h-full w-full object-contain" /> : <MerchArt kind={item.kind} side="back" color={backColor} />}
         </div>
-        <span className="absolute left-4 top-4 rounded-full bg-night px-3 py-1.5 font-nav text-[11px] uppercase tracking-[0.18em] text-gold">Pre-order</span>
+        <span className="eyebrow absolute left-4 top-4 text-gold-deep">Pre-order</span>
         <button
           type="button"
           onClick={() => setFlipped((f) => !f)}
@@ -116,12 +116,12 @@ function MerchCard({ item }: { item: MerchItem }) {
           <RefreshCw size={18} />
         </button>
       </div>
-      <div className="mt-5 flex items-start justify-between gap-3">
+      <div className="mt-6 flex items-start justify-between gap-3 border-t border-ink/15 pt-4">
         <div>
-          <h3 className="font-monument text-xl font-bold text-ink">{item.name}</h3>
-          <p className="mt-1 text-[14px] text-ink-muted">{item.note}</p>
+          <h3 className="font-monument text-[16px] font-medium uppercase tracking-[0.12em] text-ink">{item.name}</h3>
+          <p className="mt-1.5 text-[14px] font-light text-ink-muted">{item.note}</p>
         </div>
-        <p className="tabular shrink-0 font-nav text-[15px] tracking-[0.06em] text-ink">{item.price}</p>
+        <p className="tabular shrink-0 font-monument text-[15px] font-medium tracking-[0.06em] text-gold-deep">{item.price}</p>
       </div>
       <a
         href={SITE.registerUrl}
@@ -131,7 +131,7 @@ function MerchCard({ item }: { item: MerchItem }) {
             scrollToTarget(SITE.registerUrl);
           }
         }}
-        className="mt-4 inline-flex h-12 items-center justify-center rounded-full border border-ink/15 font-nav text-[13px] font-semibold uppercase tracking-[0.18em] text-ink transition-colors duration-300 hover:border-night hover:bg-night hover:text-gold"
+        className="mt-5 inline-flex h-12 items-center justify-center rounded-full border border-ink/20 font-nav text-[12px] font-semibold uppercase tracking-[0.26em] text-ink transition-colors duration-700 ease-[var(--ease-expo)] hover:border-night hover:bg-night hover:text-papyrus"
       >
         Reserve
       </a>
@@ -145,11 +145,11 @@ export default function Merch() {
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
       gsap.from('[data-merch]', {
-        y: 80,
+        y: 40,
         opacity: 0,
-        duration: 1.2,
+        duration: 1.6,
         ease: 'expo.out',
-        stagger: 0.08,
+        stagger: 0.12,
         scrollTrigger: { trigger: '[data-merch-grid]', start: 'top 85%' },
       });
     }, ref);
@@ -157,10 +157,10 @@ export default function Merch() {
   }, []);
 
   return (
-    <section id="merch" ref={ref} className="grain relative -mt-px bg-papyrus py-28 text-ink md:py-40">
+    <section id="merch" ref={ref} className="relative -mt-px bg-papyrus pb-32 pt-16 text-ink md:pb-44 md:pt-24">
       <div className="relative mx-auto max-w-[1440px] px-5 md:px-10">
         <SectionHeading eyebrow="Sacred relics" title="Wear the prophecy" intro="Limited LeadCS 13.0 pieces, crafted for the collective. Reserve yours before the sands run out." />
-        <ul data-merch-grid className="mt-16 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
+        <ul data-merch-grid className="mt-20 grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 md:mt-28 lg:grid-cols-4">
           {MERCH.map((m) => (
             <MerchCard key={m.name} item={m} />
           ))}

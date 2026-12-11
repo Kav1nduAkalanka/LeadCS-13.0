@@ -3,10 +3,9 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { prefersReducedMotion, setLenis } from './lib/motion';
-import Cursor from './components/Cursor';
 import ScrollProgress from './components/ScrollProgress';
 import Navbar from './components/Navbar';
-import Film from './components/film/Film';
+import Intro from './components/Intro';
 import Loader from './components/film/Loader';
 import About from './components/About';
 import Sunrise from './components/Sunrise';
@@ -47,11 +46,10 @@ export default function App() {
         Skip to content
       </a>
       <Loader />
-      <Cursor />
       <ScrollProgress />
       <Navbar />
       <main id="main">
-        <Film />
+        <Intro />
         <About />
         <Sunrise />
         <PhotoSlideshow />

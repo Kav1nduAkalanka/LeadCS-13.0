@@ -1,15 +1,11 @@
-import { useRef } from 'react';
 import { ArrowUpRight, Mail } from 'lucide-react';
-import { NAV, SITE } from '../data';
+import { MODEL_CREDITS, NAV, SITE } from '../data';
 import { scrollToTarget } from '../lib/motion';
-import { useMagnetic } from '../hooks/useMagnetic';
 import Logo from './Logo';
 import SectionHeading from './SectionHeading';
 import { palm, pyramid, ridge } from './hero/shapes';
 
 export default function Contact() {
-  const cta = useRef<HTMLAnchorElement>(null);
-  useMagnetic(cta, 0.3);
   const [gs, gl] = pyramid(800, 392, 360, 175, 'left');
   const [ls, ll] = pyramid(560, 396, 230, 110, 'right');
   const [rs, rl] = pyramid(1040, 394, 260, 125, 'left');
@@ -21,34 +17,33 @@ export default function Contact() {
         <path d={ridge([[-100, 120], [260, 60], [620, 100], [980, 40], [1340, 90], [1700, 50]], 160)} fill="#120c08" />
       </svg>
 
-      <div className="relative mx-auto max-w-[1440px] px-5 pb-10 pt-16 md:px-10 md:pt-24">
+      <div className="relative mx-auto max-w-[1440px] px-5 pb-14 pt-20 md:px-10 md:pt-32">
         <div className="flex flex-col gap-12 md:flex-row md:items-end md:justify-between">
           <SectionHeading tone="light" eyebrow="The journey continues" title="Claim your place in the kingdom" />
           <a
-            ref={cta}
             href={SITE.registerFormUrl}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex h-16 w-fit shrink-0 items-center gap-3 rounded-full bg-gold px-10 font-nav text-[15px] font-bold uppercase tracking-[0.18em] text-night shadow-[0_10px_40px_-8px_rgba(232,178,67,0.5)] transition-colors hover:bg-[#f4c96b]"
+            className="btn-gold group inline-flex h-16 w-fit shrink-0 items-center gap-3 rounded-full px-10 font-nav text-[13px] font-semibold uppercase tracking-[0.26em]"
           >
             Register now
-            <ArrowUpRight size={20} className="transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <ArrowUpRight size={18} strokeWidth={1.6} className="transition-transform duration-700 ease-[var(--ease-expo)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </a>
         </div>
 
-        <div className="mt-20 grid gap-12 md:grid-cols-3">
+        <div className="mt-24 grid gap-12 border-t border-gold/20 pt-12 md:grid-cols-3">
           <div>
-            <p className="font-nav text-[12px] uppercase tracking-[0.24em] text-papyrus/50">Write to us</p>
-            <a href={`mailto:${SITE.email}`} className="mt-3 inline-flex items-center gap-2 font-monument text-xl font-bold hover:text-gold md:text-2xl">
-              <Mail size={20} /> {SITE.email}
+            <p className="eyebrow text-papyrus/50">Write to us</p>
+            <a href={`mailto:${SITE.email}`} className="mt-4 inline-flex items-center gap-2.5 font-monument text-lg font-medium tracking-[0.02em] transition-colors duration-500 hover:text-gold md:text-xl">
+              <Mail size={18} strokeWidth={1.6} /> {SITE.email}
             </a>
           </div>
           <div>
-            <p className="font-nav text-[12px] uppercase tracking-[0.24em] text-papyrus/50">Follow the journey</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <p className="eyebrow text-papyrus/50">Follow the journey</p>
+            <ul className="mt-4 flex flex-wrap gap-2">
               {SITE.socials.map((s) => (
                 <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-full border border-papyrus/15 px-5 text-[14px] font-semibold transition-colors hover:border-gold hover:bg-gold hover:text-night">
+                  <a href={s.href} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center rounded-full border border-papyrus/20 px-5 text-[13px] font-medium tracking-[0.04em] transition-colors duration-500 hover:border-gold hover:text-gold">
                     {s.label}
                   </a>
                 </li>
@@ -56,8 +51,8 @@ export default function Contact() {
             </ul>
           </div>
           <nav aria-label="Footer">
-            <p className="font-nav text-[12px] uppercase tracking-[0.24em] text-papyrus/50">Explore</p>
-            <ul className="mt-3 grid grid-cols-2 gap-y-2">
+            <p className="eyebrow text-papyrus/50">Explore</p>
+            <ul className="mt-4 grid grid-cols-2 gap-y-2.5">
               {NAV.map((n) => {
                 const isTeamPage = typeof window !== 'undefined' && window.location.pathname.includes('team');
                 const href = n.id === 'team' ? '/team.html' : isTeamPage ? (n.id === 'home' ? '/' : `/#${n.id}`) : `#${n.id}`;
@@ -70,7 +65,7 @@ export default function Contact() {
                         e.preventDefault();
                         scrollToTarget(`#${n.id}`);
                       }}
-                      className="font-nav text-[14px] uppercase tracking-[0.12em] text-papyrus/80 hover:text-gold"
+                      className="font-nav text-[13px] font-medium uppercase tracking-[0.2em] text-papyrus/80 transition-colors duration-500 hover:text-gold"
                     >
                       {n.label}
                     </a>
@@ -115,8 +110,21 @@ export default function Contact() {
         <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-3 px-5 pb-6 text-[13px] text-papyrus/60 md:flex-row md:px-10">
           <Logo className="text-papyrus" />
           <p>© {new Date().getFullYear()} {SITE.org} · {SITE.name} {SITE.edition}</p>
+          <p className="text-[11px] text-papyrus/40">{SITE.artCredit}</p>
         </div>
       </div>
+      <p className="mx-auto max-w-[1440px] px-5 pb-6 text-center text-[10.5px] leading-relaxed text-papyrus/40 md:px-10">
+        3D models via Sketchfab, adapted:{' '}
+        {MODEL_CREDITS.map((m, i) => (
+          <span key={m.url}>
+            {i > 0 && ' · '}
+            <a href={m.url} target="_blank" rel="noreferrer" className="underline decoration-papyrus/20 underline-offset-2 hover:text-papyrus/70">
+              {m.title}
+            </a>{' '}
+            by {m.author} ({m.license})
+          </span>
+        ))}
+      </p>
     </footer>
   );
 }
