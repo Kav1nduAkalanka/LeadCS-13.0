@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { getLenis } from '../lib/motion';
 
+/** Ids of the papyrus (light) sections. Add new light sections here. */
+const LIGHT_SECTIONS = ['showcase', 'merch', 'team'];
+
 /**
  * Lusion-inspired floating vertical pill scrollbar on the right edge.
  * Adapts smoothly between obsidian-on-sandstone (light sections) and gold-on-night (dark sections),
@@ -15,8 +18,8 @@ export default function ScrollProgress() {
   const dragging = useRef(false);
 
   useEffect(() => {
-    const teamEl = document.getElementById('team');
-    const contactEl = document.getElementById('contact');
+    // sections on light papyrus: the indicator turns dark over them
+    const lightEls = LIGHT_SECTIONS.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
 
     const sync = (progress: number) => {
       const track = trackRef.current;
@@ -26,9 +29,10 @@ export default function ScrollProgress() {
         thumb.style.transform = `translate3d(0, ${(progress * travel).toFixed(2)}px, 0)`;
       }
       const mid = window.innerHeight * 0.5;
-      const teamTop = teamEl ? teamEl.getBoundingClientRect().top : Infinity;
-      const contactTop = contactEl ? contactEl.getBoundingClientRect().top : Infinity;
-      const nextLight = teamTop <= mid && contactTop > mid;
+      const nextLight = lightEls.some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= mid && r.bottom > mid;
+      });
       if (nextLight !== lightRef.current) {
         lightRef.current = nextLight;
         setOnLight(nextLight);

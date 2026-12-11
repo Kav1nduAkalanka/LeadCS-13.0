@@ -4,27 +4,52 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { SITE } from '../data';
 import { getLenis } from '../lib/motion';
+import { isMusicOn, pauseMusic, playMusic } from '../lib/audio';
 
 type Props = { open: boolean; onClose: () => void };
 
-/** Fullscreen modal playing the LeadCS 12.0 Aftermovie (YouTube or MP4) with audio & controls. */
+/**
+ * Fullscreen modal playing the LeadCS 12.0 Aftermovie (YouTube or MP4) with audio & controls.
+ * The site music pauses while it's open and resumes on close if it was playing.
+ * Tab stays inside the dialog; focus returns to the button that opened it.
+ */
 export default function AftermovieModal({ open, onClose }: Props) {
   const closeBtn = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
+  const dialog = useRef<HTMLDivElement>(null);
   const ytId = SITE.aftermovieYoutubeId;
 
   useEffect(() => {
     if (!open) return;
     lastFocus.current = document.activeElement as HTMLElement;
     getLenis()?.stop();
+    const musicWasOn = isMusicOn();
+    if (musicWasOn) pauseMusic();
     closeBtn.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
+      if (e.key !== 'Tab' || !dialog.current) return;
+      // keep focus inside the dialog: wrap from the last focusable to the first and back
+      const items = Array.from(
+        dialog.current.querySelectorAll<HTMLElement>('button, iframe, video, [href], [tabindex]:not([tabindex="-1"])')
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const inside = dialog.current.contains(document.activeElement);
+      if (e.shiftKey && (document.activeElement === first || !inside)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !inside)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
       getLenis()?.start();
+      if (musicWasOn) void playMusic();
       lastFocus.current?.focus?.();
     };
   }, [open, onClose]);
@@ -33,6 +58,7 @@ export default function AftermovieModal({ open, onClose }: Props) {
     <AnimatePresence>
       {open && (
         <div
+          ref={dialog}
           role="dialog"
           aria-modal="true"
           aria-label="LeadCS 12.0 Aftermovie"

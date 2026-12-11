@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FILM, INTRO } from '../data';
-import { prefersReducedMotion } from '../lib/motion';
-import { markIntroReady } from '../lib/ready';
+import { getLenis, prefersReducedMotion } from '../lib/motion';
+import { introTimedOut, markIntroReady } from '../lib/ready';
 import { switchToTheme } from '../lib/audio';
 import Hero from './Hero';
 import { H, band, easeInOut, easeOut, subWindow, win } from './hall/timeline';
@@ -46,7 +46,9 @@ export default function Intro() {
     const heroImg = hero.querySelector<HTMLElement>('[data-hero-img]')!;
     const chars = Array.from(hero.querySelectorAll<HTMLElement>('[data-tchar]'));
     const details = Array.from(hero.querySelectorAll<HTMLElement>('[data-details]'));
+    const skip = $('[data-skip]');
     let scene: HallScene | null = null;
+    let sceneReady = false;
     let inView = true;
     let lastP = 0;
     let cancelled = false;
@@ -67,6 +69,8 @@ export default function Intro() {
     const render = (p: number) => {
       lastP = p;
       show(opening, band(p, H.opening), -8);
+      show(skip, p < H.reveal[0] ? 1 : 0);
+      skip.inert = p >= H.reveal[0];
       subs.forEach((s, i) => show(s, band(p, subWindow(i, subs.length)), 12));
       // gold twice: the door of light blinds (and fades as the chamber appears), then the painted door
       const blind = win(p, H.blind) ** 2 * (1 - easeOut(win(p, H.eyes)));
@@ -105,6 +109,28 @@ export default function Intro() {
       start: 'top top',
       end: 'bottom bottom',
       onUpdate: (self) => render(self.progress),
+      // a fast scroll can skip the last updates: make sure the hero ends fully shown (and clickable)
+      onLeave: () => render(1),
+      onEnterBack: (self) => render(self.progress),
+    });
+
+    /* Skip intro: cut to the gold of the painted door, then glide onto the hero so the title still plays. */
+    const onSkip = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const len = el.offsetHeight - window.innerHeight;
+      const lenis = getLenis();
+      if (lenis) {
+        lenis.scrollTo(top + len * H.flash[1], { immediate: true, force: true });
+        lenis.scrollTo(top + len * 0.97, { duration: 2.4, easing: easeOut, force: true });
+      } else {
+        window.scrollTo(0, top + len * 0.97);
+      }
+    };
+    skip.addEventListener('click', onSkip);
+
+    // the loader gave up waiting for the 3D: show the plain hero rather than an empty canvas
+    introTimedOut.then(() => {
+      if (!cancelled && !sceneReady) setMode('static');
     });
 
     import('./hall/HallScene')
@@ -113,6 +139,7 @@ export default function Intro() {
         scene = new HallScene({
           canvas,
           onReady: () => {
+            sceneReady = true;
             scene?.setProgress(lastP);
             sync();
             markIntroReady();
@@ -135,6 +162,7 @@ export default function Intro() {
     return () => {
       cancelled = true;
       st.kill();
+      skip.removeEventListener('click', onSkip);
       vis.disconnect();
       window.removeEventListener('resize', onResize);
       scene?.dispose();
@@ -178,6 +206,17 @@ export default function Intro() {
         </div>
 
         <Hero layer />
+
+        <button
+          type="button"
+          data-skip
+          className="eyebrow invisible absolute bottom-[4vh] right-[4vw] z-20 flex min-h-[40px] items-center gap-2 rounded-full border border-papyrus/20 bg-night/40 px-4 text-papyrus/75 opacity-0 backdrop-blur-sm transition-colors duration-500 hover:border-gold hover:text-gold"
+        >
+          Skip intro
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
 
         {/* the gold flash at the door */}
         <div

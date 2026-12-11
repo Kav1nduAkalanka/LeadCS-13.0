@@ -35,7 +35,7 @@ export default function About() {
     return () => ctx.revert();
   }, []);
 
-  const posterUrl = SITE.aftermovieYoutubeId ? `https://i.ytimg.com/vi/${SITE.aftermovieYoutubeId}/hqdefault.jpg` : '/assets/hero-explorer.jpg';
+  const posterUrl = SITE.aftermovieYoutubeId ? `https://i.ytimg.com/vi/${SITE.aftermovieYoutubeId}/hqdefault.jpg` : '/assets/hero-egypt.png';
 
   return (
     <section id="about" ref={sectionRef} className="relative -mt-px bg-night px-5 pb-24 pt-24 md:px-10 md:pb-32 md:pt-36 lg:px-12">

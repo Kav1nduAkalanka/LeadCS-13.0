@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Guide for AI coding agents (and humans) working on the **LeadCS 13.0** website — the event site for AIESEC in Colombo South's leadership seminar. Read this before changing anything.
+Guide for AI coding agents (and humans) working on the **LeadCS 13.0** website — the event site for AIESEC in University of Moratuwa's leadership seminar. Read this before changing anything.
 
 ## What this site is
 
@@ -36,7 +36,7 @@ There are no tests or linters. Before finishing any change, run `npx tsc -b` and
 ```
 src/leadcs/
   App.tsx                 page order: Loader, ScrollProgress, Navbar, Intro (ends on the Hero), About, Sunrise, PhotoSlideshow, Merch, Contact
-  data.ts                 ALL editable content: SITE, FILM, NAV, PHOTOS, TEAM, MERCH
+  data.ts                 ALL editable content: SITE, NAV, PHOTOS, TEAM, MERCH, FILM, INTRO, ABOUT, PROPHECY, TRIALS, KEEPERS, COUNTDOWN, VENUE, FAQS, MODEL_CREDITS (placeholders marked TBD: `git grep TBD`)
   leadcs.css              theme tokens + global/keyframe CSS (intro film styles at the bottom)
   lib/motion.ts           reduced-motion / pointer checks, Lenis handle, scrollToTarget, seeded RNG
   lib/audio.ts            the ONE shared music player: anticipation track, then the Egypt theme (`switchToTheme`) — used by Loader, Intro, Navbar
@@ -46,7 +46,7 @@ src/leadcs/
     Intro.tsx             the opening: the 3D walk into the pyramid, story subtitles, gold flash, then the hero
     Hero.tsx              poster, LEAD CS title, Register + Merch; the intro's last frame (`layer`) or a plain section (fallback)
     About.tsx             after the hero: headline, statement, facts, aftermovie
-  lib/ready.ts            `introReady`: the loader waits for the intro's 3D scene (20 s limit)
+  lib/ready.ts            `introReady`: the loader waits for the intro's 3D scene (20 s limit); `introTimedOut`: the limit was hit, the intro shows the plain hero
     film/Film.tsx         the OLD intro film (taken off the page on request; kept for reference, not rendered)
     film/scenes.tsx       the old film's three worlds + sandstorm (not rendered)
     hall/HallScene.ts     the opening walk: camera rails, lights, torches, bloom; builds the outside from processionalCourt.ts, the Egypt Chamber inside
@@ -66,7 +66,8 @@ public/assets/            static media referenced from data.ts (3D models for th
   3. **At the painted door:** the exposure climbs and a second gold flash covers the screen.
   4. **The gold fades into the hero** (`<Hero layer />`, inside the same stage), revealed like a drone climbing from the sand (the poster sinks and widens), while the title plays in letter by letter, then the details and buttons. The section ends on the full hero, which then scrolls away into About.
 - `render(p)` drives every overlay from scroll progress; the 3D loop stops once the gold covers it, and while the section is off screen.
-- `Loader` (the Enter gate) runs first and owns the music start; it waits for `introReady` so visitors don't enter onto a half-loaded scene.
+- `Loader` (the Enter gate) runs first and owns the music start; it waits for `introReady` so visitors don't enter onto a half-loaded scene. After 20 s it gives up and resolves `introTimedOut`, and `Intro` falls back to the plain hero if its scene still isn't ready. After Enter, a URL hash (e.g. `/#merch` from the team page) jumps straight to that section.
+- **Skip intro** (bottom right, visible while `p < H.reveal[0]`) jumps to the gold of the painted door and glides onto the full hero (`p = 0.97`). The ScrollTrigger's `onLeave` renders `p = 1`, so a fast scroll past the opening still leaves the hero clickable.
 - Reduced motion, no WebGL or a failed load: `Intro` renders the plain `<Hero />` section instead (its title plays in on `leadcs:enter`).
 - **Planned next:** carry the journey through the rest of the page (each section a chamber of the temple) and make the 3D more lively still.
 
@@ -105,7 +106,7 @@ public/assets/            static media referenced from data.ts (3D models for th
 - **SVG art:** every scene uses `viewBox="0 0 1600 900"` with `preserveAspectRatio="xMidYMid slice"` — keep important content near the centre so it survives phone cropping. Prefix SVG ids with `f-` (film) to avoid collisions. Film illustrations live in `public/assets/story/` (Freepik, recoloured — keep the footer credit `SITE.artCredit`). Use `seeded()` for any randomness so renders are stable.
 - **Audio:** never create another `Audio` element outside `lib/audio.ts` (`playMusic`, `pauseMusic`, `toggleMusic`, `isMusicOn`, `switchToTheme`, event `leadcs:audio`). The Egypt theme is `SITE.themeAudioSrc` (empty until the owner adds the track).
 - **Section ids** used by navigation/ScrollTriggers: `home` (the intro), `about`, `showcase`, `merch`, `team` (team page), `contact`. Don't rename them without updating `NAV` and `Navbar`.
-- Keep `SITE.org` as-is unless the owner asks; the presenter name shown in the film is `FILM.presenter` ("AIESEC in University of Moratuwa").
+- The organisation is **AIESEC in University of Moratuwa** everywhere: `SITE.org` (`FILM.presenter` reads it). The built-in wordmark shows "aiesec" + `SITE.orgShort` ("in UoM") so it fits a phone navbar.
 
 ## Gotchas
 

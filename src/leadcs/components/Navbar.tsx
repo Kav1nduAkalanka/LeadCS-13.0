@@ -21,7 +21,7 @@ function SoundBars({ active }: { active: boolean }) {
 
 /**
  * Lusion-inspired fixed-position floating header:
- * - Left: AIESEC in CS logo (adapts contrast on light papyrus vs dark night)
+ * - Left: AIESEC in University of Moratuwa logo (adapts contrast on light papyrus vs dark night)
  * - Right: Fixed [ Sound ] + [ REGISTER ] + [ MENU •• ] pills
  * - Dropdown: Floating rounded menu card with sliding hover pill, right arrow reveal, and active dot.
  */
@@ -148,7 +148,7 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
 
   return (
     <header data-site-nav className="pointer-events-none fixed inset-x-0 top-0 z-50 transition-opacity duration-700">
-      <nav aria-label="Primary" className="flex h-20 w-full items-center justify-between px-5 md:h-24 md:px-10 lg:px-12">
+      <nav aria-label="Primary" className="flex h-20 w-full items-center justify-between gap-3 px-4 md:h-24 md:px-10 lg:px-12">
         {/* Brand Logo */}
         <a
           href={hrefFor('home')}
@@ -159,7 +159,7 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
         </a>
 
         {/* Fixed-position Lusion Pill Cluster + Floating Menu Card */}
-        <div ref={clusterRef} className="pointer-events-auto relative flex items-center gap-2 md:gap-3.5">
+        <div ref={clusterRef} className="pointer-events-auto relative flex items-center gap-1 md:gap-3.5">
           {/* Sound toggle */}
           <button
             type="button"
@@ -167,7 +167,7 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
             aria-pressed={musicOn}
             aria-label={musicOn ? 'Mute ambient music' : 'Play ambient music'}
             title={musicOn ? 'Mute ambient music' : 'Play ambient music'}
-            className="grid h-12 w-12 place-items-center rounded-full border border-ink/10 bg-[#FAF4E8] text-ink shadow-[0_8px_24px_-10px_rgba(18,12,8,0.35)] transition-[background-color,transform] duration-300 ease-[var(--ease-expo)] hover:bg-white active:scale-95 md:h-[52px] md:w-[52px]"
+            className="grid h-11 w-11 place-items-center rounded-full border border-ink/10 bg-[#FAF4E8] text-ink shadow-[0_8px_24px_-10px_rgba(18,12,8,0.35)] transition-[background-color,transform] duration-300 ease-[var(--ease-expo)] hover:bg-white active:scale-95 md:h-[52px] md:w-[52px]"
           >
             <SoundBars active={musicOn} />
           </button>
@@ -176,7 +176,7 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
           <a
             href={SITE.registerUrl}
             onClick={SITE.registerUrl.startsWith('#') ? go(SITE.registerUrl.slice(1)) : undefined}
-            className="btn-gold inline-flex h-12 items-center rounded-full px-5 font-nav text-[12px] font-semibold uppercase tracking-[0.18em] md:h-[52px] md:px-8 md:tracking-[0.26em]"
+            className="btn-gold inline-flex h-11 items-center rounded-full px-3.5 font-nav text-[12px] font-semibold uppercase tracking-[0.14em] md:h-[52px] md:px-8 md:tracking-[0.26em]"
           >
             Register
           </a>
@@ -189,9 +189,9 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
             aria-expanded={open}
             aria-controls="lusion-nav-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="group relative inline-flex h-12 items-center gap-2.5 rounded-full border border-ink/10 bg-[#FAF4E8] px-5 font-nav text-[12px] font-semibold uppercase tracking-[0.18em] md:gap-3.5 md:tracking-[0.26em] text-ink shadow-[0_8px_24px_-10px_rgba(18,12,8,0.35)] transition-[background-color,transform] duration-300 ease-[var(--ease-expo)] hover:bg-white active:scale-95 md:h-[52px] md:px-7"
+            className="group relative inline-flex h-11 items-center gap-1.5 rounded-full border border-ink/10 bg-[#FAF4E8] px-3.5 font-nav text-[12px] font-semibold uppercase tracking-[0.14em] md:gap-3.5 md:tracking-[0.26em] text-ink shadow-[0_8px_24px_-10px_rgba(18,12,8,0.35)] transition-[background-color,transform] duration-300 ease-[var(--ease-expo)] hover:bg-white active:scale-95 md:h-[52px] md:px-7"
           >
-            <span className="relative block h-[1.15em] w-[4.2em] overflow-hidden text-left leading-[1.15]">
+            <span className="relative block h-[1.15em] w-[3.6em] overflow-hidden md:w-[4.2em] text-left leading-[1.15]">
               <span
                 className={`block transition-transform duration-500 ease-[var(--ease-expo)] ${
                   open ? '-translate-y-full' : 'translate-y-0'

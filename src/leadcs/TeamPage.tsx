@@ -29,6 +29,14 @@ export default function TeamPage() {
     };
   }, []);
 
+  // measure again once images and web fonts have changed the layout
+  useEffect(() => {
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    document.fonts?.ready.then(refresh);
+    return () => window.removeEventListener('load', refresh);
+  }, []);
+
   return (
     <>
       <a

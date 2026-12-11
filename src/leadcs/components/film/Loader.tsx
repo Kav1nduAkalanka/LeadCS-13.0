@@ -2,11 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { FILM, SITE } from '../../data';
 import { playMusic } from '../../lib/audio';
-import { getLenis, prefersReducedMotion } from '../../lib/motion';
-import { introReady } from '../../lib/ready';
+import { getLenis, prefersReducedMotion, scrollToTarget } from '../../lib/motion';
+import { introReady, markIntroTimedOut } from '../../lib/ready';
 
 const PETALS = 28;
 const R = 86;
+
+/** The element named by the URL hash, if there is one on this page. */
+function hashTarget() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  return id ? document.getElementById(id) : null;
+}
 
 /** A lotus-petal ring that fills while assets load, then becomes the ENTER gate. */
 export default function Loader() {
@@ -27,7 +33,11 @@ export default function Loader() {
     let loaded = false;
     const done = () => (loaded = true);
     const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => window.addEventListener('load', r, { once: true }));
-    const intro = Promise.race([introReady, new Promise((r) => setTimeout(r, 20000))]);
+    let limit = 0;
+    const intro = Promise.race([
+      introReady.then(() => clearTimeout(limit)),
+      new Promise<void>((r) => (limit = window.setTimeout(() => (markIntroTimedOut(), r()), 20000))),
+    ]);
     Promise.all([pageLoaded, document.fonts?.ready ?? Promise.resolve(), intro]).then(done);
     const t0 = performance.now();
     const minMs = prefersReducedMotion() ? 200 : 1800;
@@ -46,7 +56,10 @@ export default function Loader() {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(limit);
+    };
   }, []);
 
   const enter = (withSound: boolean) => {
@@ -57,6 +70,9 @@ export default function Loader() {
       getLenis()?.start();
       setGone(true);
       window.dispatchEvent(new Event('leadcs:enter'));
+      // arrived with a link to a section (e.g. /#merch from the team page): go there now
+      const target = hashTarget();
+      if (target) requestAnimationFrame(() => scrollToTarget(target, 0, true));
     };
     if (prefersReducedMotion()) return finish();
     const el = root.current!;

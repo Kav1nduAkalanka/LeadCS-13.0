@@ -1,4 +1,4 @@
-# LeadCS 13.0 — AIESEC in CS
+# LeadCS 13.0 — AIESEC in University of Moratuwa
 
 Official event website for **LeadCS 13.0** (main landing page at `/` and Conference Team subpage at `/team.html`).
 

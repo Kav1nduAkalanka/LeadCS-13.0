@@ -6,3 +6,11 @@
 let resolve: () => void = () => {};
 export const introReady = new Promise<void>((r) => (resolve = r));
 export const markIntroReady = () => resolve();
+
+/**
+ * Resolved by the loader when it stops waiting for `introReady` (the time limit).
+ * The intro then shows the plain hero instead of a canvas that may never draw.
+ */
+let timeout: () => void = () => {};
+export const introTimedOut = new Promise<void>((r) => (timeout = r));
+export const markIntroTimedOut = () => timeout();

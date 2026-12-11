@@ -12,13 +12,14 @@ export const setLenis = (l: Lenis | null) => {
 };
 export const getLenis = () => lenis;
 
-/** Smoothly scroll to a selector / element / y position, with or without Lenis. */
-export function scrollToTarget(target: string | HTMLElement | number, offset = 0) {
+/** Scroll to a selector / element / y position, with or without Lenis. `immediate` jumps there. */
+export function scrollToTarget(target: string | HTMLElement | number, offset = 0, immediate = false) {
   if (lenis) {
-    lenis.scrollTo(target, { offset, duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    if (immediate) lenis.scrollTo(target, { offset, immediate: true, force: true });
+    else lenis.scrollTo(target, { offset, duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
     return;
   }
-  const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth';
+  const behavior: ScrollBehavior = immediate || prefersReducedMotion() ? 'auto' : 'smooth';
   if (typeof target === 'number') {
     window.scrollTo({ top: target, behavior });
   } else {

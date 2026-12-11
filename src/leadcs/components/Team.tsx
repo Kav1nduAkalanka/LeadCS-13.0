@@ -79,7 +79,7 @@ export default function Team() {
               </div>
               <h3 className="mt-4 font-monument text-[clamp(1rem,1.4vw,1.2rem)] font-bold tracking-[0.02em]">{m.name}</h3>
               <p className="mt-1 text-[14px] leading-snug text-ink-muted md:hidden">{m.role}</p>
-              <a href={m.linkedin} className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-terracotta md:hidden" aria-label={`${m.name} on LinkedIn`}>
+              <a href={m.linkedin} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-terracotta md:hidden" aria-label={`${m.name} on LinkedIn`}>
                 <LinkedInIcon /> LinkedIn
               </a>
             </li>

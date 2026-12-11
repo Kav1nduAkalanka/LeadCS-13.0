@@ -67,7 +67,7 @@ Paste this, changing the milestone:
 
 | Milestone | Status | Notes |
 |---|---|---|
-| M0 | Not started | |
+| M0 | Done, not pushed | Reduced-motion check still to run by hand; branch not pushed yet |
 | M1 | Not started | |
 | M2 | Not started | |
 | M3 | Not started | |
