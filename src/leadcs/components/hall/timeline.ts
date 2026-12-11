@@ -8,6 +8,8 @@
 export const H = {
   // the first screen: "<presenter> presents" and "Scroll to enter" over the door of light
   opening: [0, 0, 0.02, 0.055],
+  // the court comes up out of the loader's dark and warms to dusk as the camera starts to move
+  dusk: [0, 0.09],
   // outside: the camera pushes across the dunes into the door…
   approach: [0, 0.2],
   blind: [0.12, 0.2], // …and its golden light blinds

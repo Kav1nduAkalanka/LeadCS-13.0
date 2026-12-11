@@ -6,13 +6,14 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { H, clamp01, easeInOut, win } from './timeline';
-import { sandMaps, seeded, stoneMaps } from './textures';
+import { sandTexture, seeded } from './textures';
+import { buildProcessionalCourt, buildEveningSky } from './processionalCourt';
 
 /* ------------------------------------------------------------------
    "Into the pyramid": the intro's 3D walk.
-   Two worlds share one camera. Outside (built here in code): night
-   dunes and a monumental dark pylon with one tall doorway pouring
-   gold light, a lone figure standing in it. The camera pushes into
+   Two worlds share one camera. Outside: a palm-lined court at dusk,
+   the sun behind a stepped pyramid, and a lone figure in the gold
+   light pouring from a painted gate. The camera pushes into
    the door until the gold blinds. Inside (the Egypt Chamber model,
    in metres): a corridor, a hall of columns and the painted door.
    The cut between them hides in the golden blind.
@@ -22,11 +23,7 @@ import { sandMaps, seeded, stoneMaps } from './textures';
 
 const ASSETS = '/assets/hall/';
 const C = {
-  night: '#120c08',
-  sky: ['#050407', '#170e0a', '#5c2c14'],
-  gold: '#e8b243',
   flame: '#ffb35c',
-  papyrus: '#f2e6cc',
 };
 
 type Key = [number, number, number, number, number, number];
@@ -37,14 +34,14 @@ const rail = (keys: Key[]): Rail => ({
 });
 
 /* The door of light (metres): a battered pylon facing +z, its front face at z = 0, one tall doorway. */
-const DOOR = { w: 4.4, h: 15, depth: 7, wallW0: 92, wallW1: 80, wallH: 52 };
-const FIGURE_Z = 21;
+const DOOR = { w: 5.6, h: 10.5, depth: 5 };
+const FIGURE_Z = 40;
 
 /** Outside: from far out in the dunes, past the lone figure, into the light of the door. */
 const OUTSIDE = rail([
-  [0, 2.4, 118, 0, 9.5, 0],
-  [0, 2.2, 72, 0, 8, 0],
-  [0, 1.7, 34, 0, 6.6, 0], // low behind the figure: its silhouette against the door
+  [0, 7.8, 77, 0, 11.2, 0],
+  [0, 5.7, 58, 0, 7.7, 0],
+  [0, 3.1, 35, 0, 6.6, 0], // low behind the figure: its silhouette against the door
   [0, 3.8, 13, 0, 7, -4],
   [0, 6.4, 3.5, 0, 7.3, -12],
   [0, 7.2, -1, 0, 7.3, -20],
@@ -82,22 +79,6 @@ function glowTexture(stops: [number, string][]) {
   stops.forEach(([o, col]) => grd.addColorStop(o, col));
   g.fillStyle = grd;
   g.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-function skyTexture() {
-  const c = document.createElement('canvas');
-  c.width = 4;
-  c.height = 512;
-  const g = c.getContext('2d')!;
-  const grd = g.createLinearGradient(0, 0, 0, 512);
-  grd.addColorStop(0, C.sky[0]);
-  grd.addColorStop(0.55, C.sky[1]);
-  grd.addColorStop(1, C.sky[2]);
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 4, 512);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -169,14 +150,6 @@ function fit(obj: THREE.Object3D, size: number, axis: 'x' | 'y' | 'z' = 'y') {
   return holder;
 }
 
-const shadows = (o: THREE.Object3D, cast: boolean, receive: boolean) =>
-  o.traverse((m) => {
-    if ((m as THREE.Mesh).isMesh) {
-      m.castShadow = cast;
-      m.receiveShadow = receive;
-    }
-  });
-
 export type HallSceneOptions = { canvas: HTMLCanvasElement; onReady?: () => void; onError?: (e: unknown) => void };
 
 export class HallScene {
@@ -195,7 +168,6 @@ export class HallScene {
   private clock = new THREE.Clock();
   private ready = false;
   private disposed = false;
-  private shadowsDrawn = false;
   private textures: THREE.Texture[] = [];
   private canvas: HTMLCanvasElement;
   private mobile = false;
@@ -206,6 +178,9 @@ export class HallScene {
   private doorGlow: THREE.Material[] = [];
   private dust?: { pts: THREE.Points; speed: Float32Array };
   private lastTime = 0;
+  private waterTime?: { value: number };
+  private sky?: THREE.MeshBasicMaterial;
+  private dusk = { bg: new THREE.Color('#131e33'), dark: new THREE.Color('#120c08') };
 
   constructor({ canvas, onReady, onError }: HallSceneOptions) {
     this.canvas = canvas;
@@ -216,7 +191,6 @@ export class HallScene {
     this.renderer.localClippingEnabled = true;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.shadowMap.autoUpdate = false; // the outside is static: draw its shadows once
     this.aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
 
     // render → bloom → tone map; the multisampled target keeps edges smooth
@@ -247,109 +221,46 @@ export class HallScene {
 
   /* ---------------------------------------------------------------- outside */
 
-  private buildOutside() {
+  private buildOutside(room: THREE.Object3D) {
     const s = this.outside;
-    const sky = skyTexture();
-    this.textures.push(sky);
-    s.background = sky;
-    s.fog = new THREE.Fog('#2a160c', 140, 700);
-
-    // a dim night: just enough to read the dunes and the pylon's edges
-    s.add(new THREE.HemisphereLight('#3d3038', '#140b06', 0.35));
-    const moon = new THREE.DirectionalLight('#d8c4a8', 0.4);
-    moon.position.set(-160, 120, 120);
-    s.add(moon);
-
-    // sand, dark except where the door's light falls
-    const sand = sandMaps(this.aniso);
-    this.textures.push(sand.map, sand.bump);
-    const ground = new THREE.Mesh(duneGeometry(), new THREE.MeshStandardMaterial({ map: sand.map, bumpMap: sand.bump, bumpScale: 1.4, roughness: 1, color: '#8a6a50' }));
+    s.background = new THREE.Color('#131e33');
+    s.fog = new THREE.Fog('#bb7954', 150, 850);
+    this.sky = buildEveningSky(s, OUTSIDE.pos.getPoint(0));
+    const sand = sandTexture(this.aniso);
+    // Low raking sun reveals the relief. The entire courtyard is static so its
+    // directional shadow is rendered just once, including on mobile.
+    s.add(new THREE.HemisphereLight('#e5eafa', '#bfaa87', 1.85));
+    const sun = new THREE.DirectionalLight('#ffdcaa', 2.8);
+    sun.position.set(-50, 43, -20);
+    sun.target.position.set(0, 0, 29);
+    sun.castShadow = true;
+    Object.assign(sun.shadow.camera, { left: -58, right: 58, top: 53, bottom: -53, near: 1, far: 155 });
+    sun.shadow.camera.updateProjectionMatrix();
+    sun.shadow.mapSize.setScalar(this.mobile ? 1024 : 2048);
+    sun.shadow.normalBias = 0.045;
+    sun.shadow.bias = -0.0003;
+    sun.shadow.autoUpdate = false;
+    sun.shadow.needsUpdate = true;
+    s.add(sun, sun.target);
+    const bounce = new THREE.DirectionalLight('#ffe7c9', 1.05);
+    bounce.position.set(8, 9, 24);
+    s.add(bounce);
+    const ground = new THREE.Mesh(duneGeometry(), new THREE.MeshStandardMaterial({ color: '#a38869', map: sand, bumpMap: sand, bumpScale: 0.12, roughness: 1 }));
     ground.receiveShadow = true;
     s.add(ground);
-
-    // the pylon: dark stone, battered sides, a cornice, one doorway
-    const stone = stoneMaps(this.aniso);
-    this.textures.push(stone.map, stone.bump);
-    const stoneMat = new THREE.MeshStandardMaterial({ map: stone.map, bumpMap: stone.bump, bumpScale: 2.2, roughness: 0.95, color: '#3a2c22' });
     const d = DOOR;
-    const outline = new THREE.Shape();
-    outline.moveTo(-d.wallW0 / 2, 0);
-    outline.lineTo(-d.w / 2, 0);
-    outline.lineTo(-d.w / 2, d.h);
-    outline.lineTo(d.w / 2, d.h);
-    outline.lineTo(d.w / 2, 0);
-    outline.lineTo(d.wallW0 / 2, 0);
-    outline.lineTo(d.wallW1 / 2, d.wallH);
-    outline.lineTo(-d.wallW1 / 2, d.wallH);
-    outline.closePath();
-    const wallGeo = new THREE.ExtrudeGeometry(outline, { depth: d.depth, bevelEnabled: false });
-    wallGeo.translate(0, 0, -d.depth);
-    const wall = new THREE.Mesh(wallGeo, stoneMat);
-    shadows(wall, true, true);
-    const cornice = new THREE.Mesh(new THREE.BoxGeometry(d.wallW1 + 3, 2.4, d.depth + 2), stoneMat);
-    cornice.position.set(0, d.wallH + 1.2, -d.depth / 2 + 0.6);
-    s.add(wall, cornice);
+    this.waterTime = buildProcessionalCourt(s, d.w, d.h, room, this.aniso);
 
-    // the doorway pours light: a blazing back plane, warm jambs and a beam out over the sand
-    const blaze = new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6.2, 3), fog: false });
+    const blaze = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.5, 1.3, 0.32), fog: false });
     this.doorGlow.push(blaze);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(d.w, d.h), blaze);
-    back.position.set(0, d.h / 2, -d.depth + 0.05);
+    back.position.set(0, d.h / 2, -12.55);
+    const spill = new THREE.PointLight('#ffbb67', 95, 22, 1.6);
+    spill.position.set(0, d.h * 0.6, -8.5);
+    s.add(spill);
     s.add(back);
-    // a grazing light over the face of the pylon, so the stone around the door reads
-    const graze = new THREE.PointLight('#ffb25c', 28, 30, 1.6);
-    graze.position.set(0, d.h * 0.62, 2.2);
-    s.add(graze);
-    const jambLight = new THREE.PointLight('#ffc46b', 120, 14, 1.6);
-    jambLight.position.set(0, d.h * 0.55, -d.depth * 0.45);
-    s.add(jambLight);
 
-    const spill = new THREE.SpotLight('#ffcb7a', 2600, 140, 0.42, 0.55, 1.3);
-    spill.position.set(0, d.h * 0.5, -d.depth + 0.4);
-    spill.target.position.set(0, 0, 45);
-    spill.castShadow = true;
-    const map = this.mobile ? 1024 : 2048;
-    spill.shadow.mapSize.set(map, map);
-    spill.shadow.bias = -0.0002;
-    spill.shadow.camera.near = 1;
-    spill.shadow.camera.far = 140;
-    s.add(spill, spill.target);
-
-    // the light on the sand: a long glowing wedge from the threshold
-    const wedge = document.createElement('canvas');
-    wedge.width = 256;
-    wedge.height = 512;
-    const g = wedge.getContext('2d')!;
-    g.filter = 'blur(10px)';
-    const grd = g.createLinearGradient(0, 0, 0, 512);
-    grd.addColorStop(0, 'rgba(255,214,140,0.95)');
-    grd.addColorStop(0.35, 'rgba(255,180,90,0.45)');
-    grd.addColorStop(1, 'rgba(255,150,60,0)');
-    g.fillStyle = grd;
-    g.beginPath();
-    g.moveTo(128 - 20, 0);
-    g.lineTo(128 + 20, 0);
-    g.lineTo(256 - 24, 512);
-    g.lineTo(24, 512);
-    g.closePath();
-    g.fill();
-    const wedgeTex = new THREE.CanvasTexture(wedge);
-    wedgeTex.colorSpace = THREE.SRGBColorSpace;
-    this.textures.push(wedgeTex);
-    const floorGlow = new THREE.Mesh(
-      new THREE.PlaneGeometry(26, 70),
-      new THREE.MeshBasicMaterial({ map: wedgeTex, color: new THREE.Color(1.6, 1.35, 1), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
-    );
-    floorGlow.rotation.x = -Math.PI / 2;
-    floorGlow.position.set(0, 0.06, 35);
-    s.add(floorGlow);
-
-    // a faint shaft of light in the air: a widening wedge out of the doorway
-    const shaftTex = glowTexture([
-      [0, 'rgba(255,220,150,0.9)'],
-      [1, 'rgba(255,200,120,0)'],
-    ]);
-    this.textures.push(shaftTex);
+    // A faint shaft of light widens as it leaves the doorway.
     const far = 46;
     const n0 = [d.w / 2, d.h];
     const n1 = [9, 20];
@@ -375,7 +286,7 @@ export class HallScene {
 
     // the lone figure in the light, facing the door, its shadow stretching back towards us
     const fig = new THREE.Group();
-    const figMat = new THREE.MeshStandardMaterial({ color: '#0e0906', roughness: 1 });
+    const figMat = new THREE.MeshBasicMaterial({ color: '#242639' });
     const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.62, 4, 10), figMat);
     body.position.y = 1.2;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), figMat);
@@ -386,35 +297,35 @@ export class HallScene {
     const legR = new THREE.Mesh(legGeo, figMat);
     legR.position.set(0.1, 0.44, 0.06);
     legR.rotation.x = -0.12;
-    fig.add(body, head, legL, legR);
+    const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.02, 7), new THREE.MeshBasicMaterial({ color: '#a54d2f' }));
+    cloak.position.set(0, 1.08, 0.03);
+    cloak.rotation.z = -0.08;
+    const arm = new THREE.CapsuleGeometry(0.061, 0.48, 3, 7);
+    for (const side of [-1, 1]) {
+      const sleeve = new THREE.Mesh(arm, figMat);
+      sleeve.position.set(side * 0.218, 1.22, -0.01);
+      sleeve.rotation.z = side * 0.12;
+      fig.add(sleeve);
+    }
+    fig.add(body, head, legL, legR, cloak);
     fig.scale.setScalar(1.15);
-    fig.position.set(0.35, 0, FIGURE_Z);
-    shadows(fig, true, false);
+    fig.position.set(-0.72, 0.05, FIGURE_Z);
+    fig.traverse(part => { if (part instanceof THREE.Mesh) part.castShadow = true; });
     s.add(fig);
 
     // far pyramids, dark against the horizon glow
-    const farMat = new THREE.MeshStandardMaterial({ color: '#1d130d', roughness: 1 });
+    const farMat = new THREE.MeshStandardMaterial({ color: '#89725f', roughness: 1 });
     [
-      [-260, -420, 90, 110],
-      [170, -520, 70, 84],
-      [330, -380, 40, 50],
+      [-158, -214, 63, 51],
+      [158, -232, 56, 53],
+      [210, -200, 37, 31],
     ].forEach(([x, z, half, h]) => {
       const p = new THREE.Mesh(pyramidGeometry(half, h), farMat);
       p.position.set(x, 0, z);
       s.add(p);
     });
 
-    // stars (not fogged)
-    const rnd = seeded(13);
-    const pts: number[] = [];
-    for (let i = 0; i < 700; i++) {
-      const a = rnd() * Math.PI * 2;
-      const e = 0.08 + rnd() * 1.35;
-      pts.push(Math.cos(a) * Math.cos(e) * 900, Math.sin(e) * 900, Math.sin(a) * Math.cos(e) * 900 - 100);
-    }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-    s.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: C.papyrus, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0.7, fog: false })));
+
   }
 
   /* ----------------------------------------------------------------- inside */
@@ -482,7 +393,6 @@ export class HallScene {
     const t = sconce.clone();
     t.rotation.y = Math.atan2(n.x, n.z);
     t.position.copy(wall).addScaledVector(n, SCONCE.plate * height);
-    shadows(t, true, false);
     scene.add(t);
     t.updateMatrixWorld(true);
     const at = t.localToWorld(new THREE.Vector3(0, height * SCONCE.cupY, height * SCONCE.cupZ));
@@ -523,7 +433,7 @@ export class HallScene {
     ];
 
     // dust hanging in the door's light: it glints gold
-    const b = this.mobile ? 300 : 600;
+    const b = this.mobile ? 120 : 240;
     const bpos = new Float32Array(b * 3);
     const bspeed = new Float32Array(b);
     for (let i = 0; i < b; i++) {
@@ -567,6 +477,7 @@ export class HallScene {
 
   private animateLife(time: number, dt: number, outside: boolean) {
     if (outside) {
+      if (this.waterTime) this.waterTime.value = time;
       if (this.beam) {
         const attr = this.beam.pts.geometry.attributes.position as THREE.BufferAttribute;
         const arr = attr.array as Float32Array;
@@ -618,7 +529,6 @@ export class HallScene {
       });
     const [chamber, door, torch] = await Promise.all(['chamber', 'door', 'torch'].map(get));
     if (this.disposed) return;
-    this.buildOutside();
     const tex = this.flameTextures();
 
     /* inside: the Egypt Chamber, in metres */
@@ -635,6 +545,7 @@ export class HallScene {
     });
     this.inside.add(room);
     room.updateMatrixWorld(true);
+    this.buildOutside(room);
 
     // the painted door at the far end
     this.buildLife();
@@ -649,6 +560,12 @@ export class HallScene {
 
     // torches: cast a ray from the walkway to find the wall, then mount flat on it
     const wallSconce = fit(torch.clone(), 1.5);
+    // The two painted pylons use the same fitted bronze sconces as the hall.
+    const outerWall = new THREE.Vector3(0, 0, 1);
+    for (const side of [-1, 1]) {
+      this.mount(this.outside, this.flames.outside, wallSconce, 1.5,
+        new THREE.Vector3(side * 4.55, 4.0, 0), outerWall, 0.34, 18, tex);
+    }
     const ray = new THREE.Raycaster();
     ray.far = 14;
     WALL_TORCHES.forEach(([z, side, light]) => {
@@ -687,8 +604,13 @@ export class HallScene {
       this.place(OUTSIDE, t); // the rail's keys get closer together: the push slows as the door nears
       // the doorway dims a little as it fills the view, so its jambs and the figure stay readable
       const near = clamp01((this.camera.position.z - 4) / 60);
-      (this.doorGlow[0] as THREE.MeshBasicMaterial).color.setRGB(9, 6.2, 3).multiplyScalar(0.3 + 0.7 * near);
-      exposure = 1.05 * (1 + 6 * win(p, H.blind) ** 2);
+      (this.doorGlow[0] as THREE.MeshBasicMaterial).color.setRGB(2.5, 1.3, 0.32).multiplyScalar(0.3 + 0.7 * near);
+      exposure = 1.02 * (1 + 2.7 * win(p, H.blind) ** 2);
+      // the first frame sits close to the loader's dark (#120C08), then the court warms to dusk
+      const warm = easeInOut(win(p, H.dusk));
+      exposure *= 0.32 + 0.68 * warm;
+      this.sky?.color.setScalar(0.38 + 0.62 * warm);
+      (this.outside.background as THREE.Color).lerpColors(this.dusk.dark, this.dusk.bg, warm);
       this.camera.far = 1500;
     } else {
       // ease in from the cut, glide to a stop at the door
@@ -721,10 +643,6 @@ export class HallScene {
       if (f.light) f.light.intensity = f.base * n;
     });
 
-    if (outside && !this.shadowsDrawn) {
-      this.renderer.shadowMap.needsUpdate = true;
-      this.shadowsDrawn = true;
-    }
     this.renderPass.scene = outside ? this.outside : this.inside;
     this.composer.render();
   }
@@ -768,6 +686,8 @@ export class HallScene {
     const seen = new Set<unknown>();
     [this.outside, this.inside].forEach((scene) =>
       scene.traverse((o) => {
+        if (o instanceof THREE.DirectionalLight) o.shadow.dispose();
+        if (o instanceof THREE.InstancedMesh) o.dispose();
         const m = o as THREE.Mesh;
         if (m.geometry && !seen.has(m.geometry)) {
           seen.add(m.geometry);

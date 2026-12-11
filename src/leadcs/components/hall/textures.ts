@@ -58,73 +58,49 @@ function blotches(ctx: CanvasRenderingContext2D, count: number, seed: number, da
   }
 }
 
-export type Maps = { map: THREE.CanvasTexture; bump: THREE.CanvasTexture };
-
-function toMaps(color: HTMLCanvasElement, bump: HTMLCanvasElement, metres: number, aniso: number): Maps {
-  const mk = (c: HTMLCanvasElement, srgb: boolean) => {
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(1 / metres, 1 / metres);
-    t.anisotropy = aniso;
-    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  };
-  return { map: mk(color, true), bump: mk(bump, false) };
+/** Neutral relief colours multiply the flat-shaded poster palette. Geometry supplies metre-based UVs. */
+function repeatTile(image: HTMLCanvasElement, metres: number, aniso: number) {
+  const tile = new THREE.CanvasTexture(image);
+  tile.wrapS = tile.wrapT = THREE.RepeatWrapping;
+  tile.repeat.setScalar(1 / metres);
+  tile.anisotropy = aniso;
+  return tile;
 }
 
-/**
- * Coursed sandstone blocks. One tile covers `metres` × `metres`; geometry UVs are in metres.
- * Courses are 1 m tall, blocks 1.1–2.5 m long, with dark mortar joints.
- */
-export function stoneMaps(aniso: number, seed = 7, metres = 8, size = 1024): Maps {
-  const color = canvas(size);
-  const bump = canvas(size);
-  const c = color.getContext('2d')!;
-  const b = bump.getContext('2d')!;
-  const px = size / metres;
-  const rnd = seeded(seed);
-  c.fillStyle = '#7a4a22';
+export function stoneTexture(aniso: number) {
+  const size = 512, rows = 6, metres = 6;
+  const surface = canvas(size);
+  const c = surface.getContext('2d')!;
+  const rnd = seeded(17);
+  c.fillStyle = '#aaa7a1';
   c.fillRect(0, 0, size, size);
-  b.fillStyle = '#303030';
-  b.fillRect(0, 0, size, size);
-  const joint = Math.max(2, Math.round(px * 0.025));
-  for (let r = 0; r < metres; r++) {
-    const y = r * px;
-    let x = -rnd() * px * 1.6;
-    while (x < size) {
-      const w = px * (1.1 + rnd() * 1.4);
-      const hue = 30 + rnd() * 9;
-      const sat = 42 + rnd() * 16;
-      const lig = 60 + (rnd() - 0.5) * 14;
-      for (const ox of [0, -size, size]) {
-        c.fillStyle = `hsl(${hue},${sat}%,${lig}%)`;
-        c.fillRect(x + ox + joint, y + joint, w - joint * 2, px - joint * 2);
-        // a lighter top lip and darker bottom edge: each block reads as a stone
-        c.fillStyle = 'rgba(255,240,210,0.16)';
-        c.fillRect(x + ox + joint, y + joint, w - joint * 2, px * 0.08);
-        c.fillStyle = 'rgba(60,28,8,0.18)';
-        c.fillRect(x + ox + joint, y + px - joint - px * 0.1, w - joint * 2, px * 0.1);
-        const tone = 170 + Math.round(rnd() * 50);
-        b.fillStyle = `rgb(${tone},${tone},${tone})`;
-        b.fillRect(x + ox + joint, y + joint, w - joint * 2, px - joint * 2);
+  for (let row = 0; row < rows; row++) {
+    const y = row * size / rows;
+    const count = 3 + Math.floor(rnd() * 2);
+    const start = rnd() * size;
+    let left = start;
+    for (let i = 0; i < count; i++) {
+      const right = start + (i + 1 + (i === count - 1 ? 0 : (rnd() - 0.5) * 0.45)) * size / count;
+      const tone = 213 + Math.floor(rnd() * 35);
+      for (const offset of [-size, 0]) {
+        c.fillStyle = `rgb(${tone},${tone},${tone})`;
+        c.fillRect(left + offset + 1, y + 1.3, right - left - 1.7, size / rows - 2.2);
+        c.fillStyle = 'rgba(255,255,255,0.32)';
+        c.fillRect(left + offset + 1, y + 1.3, right - left - 1.7, 1.3);
       }
-      x += w;
+      left = right;
     }
   }
-  blotches(c, 26, seed + 1);
-  grain(c, 26, seed + 2);
-  grain(b, 60, seed + 3);
-  return toMaps(color, bump, metres, aniso);
+  blotches(c, 38, 18);
+  grain(c, 22, 19);
+  return repeatTile(surface, metres, aniso);
 }
 
 /** Wind-rippled sand. One tile covers `metres` × `metres`. */
-export function sandMaps(aniso: number, seed = 11, metres = 12, size = 1024): Maps {
+export function sandTexture(aniso: number, seed = 11, metres = 12, size = 512) {
   const color = canvas(size);
-  const bump = canvas(size);
   const c = color.getContext('2d')!;
-  const b = bump.getContext('2d')!;
   const ci = c.createImageData(size, size);
-  const bi = b.createImageData(size, size);
   const rnd = seeded(seed);
   const TAU = Math.PI * 2;
   const ph = Array.from({ length: 6 }, () => rnd() * TAU);
@@ -140,18 +116,12 @@ export function sandMaps(aniso: number, seed = 11, metres = 12, size = 1024): Ma
       const n = rnd();
       const i = (y * size + x) * 4;
       const l = 0.82 + ridge * 0.12 + broad * 0.06 + (n - 0.5) * 0.1;
-      ci.data[i] = 214 * l;
-      ci.data[i + 1] = 156 * l;
-      ci.data[i + 2] = 96 * l;
+      ci.data[i] = ci.data[i + 1] = ci.data[i + 2] = 245 * l;
       ci.data[i + 3] = 255;
-      const h = 90 + ridge * 120 + (n - 0.5) * 40;
-      bi.data[i] = bi.data[i + 1] = bi.data[i + 2] = h;
-      bi.data[i + 3] = 255;
     }
   }
   c.putImageData(ci, 0, 0);
-  b.putImageData(bi, 0, 0);
-  return toMaps(color, bump, metres, aniso);
+  return repeatTile(color, metres, aniso);
 }
 
 /* ---------------------------------------------------------------- glyphs */

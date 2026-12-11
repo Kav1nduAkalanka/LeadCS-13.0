@@ -152,7 +152,7 @@ export default function Intro() {
 
         {/* the first screen: who presents, and the way in */}
         <div data-opening className="pointer-events-none absolute inset-0">
-          <div className="absolute inset-x-0 top-[17vh] flex flex-col items-center gap-3 px-6 text-center">
+          <div className="absolute inset-x-0 top-[17svh] flex flex-col items-center gap-3 px-6 text-center md:top-[16svh]">
             <p className="font-monument text-[clamp(0.95rem,1.7vw,1.35rem)] font-medium uppercase tracking-[0.22em] text-papyrus/90">{FILM.presenter}</p>
             <p className="font-body text-[clamp(0.7rem,0.95vw,0.82rem)] font-medium uppercase tracking-[0.45em] text-gold/80">presents</p>
           </div>
