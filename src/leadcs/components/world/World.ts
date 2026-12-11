@@ -8,6 +8,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { buildEveningSky, buildProcessionalCourt, type Pyramid } from '../hall/processionalCourt';
 import { sandTexture } from '../hall/textures';
 import { FLASH, KEYS, M, TEMPLE, type Key } from './route';
+import { Life } from './life';
 
 /* ------------------------------------------------------------------
    The journey: one world for the whole page.
@@ -32,6 +33,24 @@ type Leg = { keys: Key[]; pos: THREE.CatmullRomCurve3; look: THREE.CatmullRomCur
 const v3 = (a: readonly number[]) => new THREE.Vector3(a[0], a[1], a[2]);
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const win = (p: number, w: readonly number[]) => clamp01((p - w[0]) / (w[1] - w[0]));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/**
+ * How far under the temple's roofs the camera is, 0–1: the light moods follow it.
+ * Outside 0; the unroofed open court is half way; the hypostyle and sanctuary are 1;
+ * after the flash, back out in the evening.
+ */
+export function insideAt(p: number) {
+  if (p >= FLASH.cut) return 0;
+  return 0.45 * smooth(win(p, [0.19, 0.25])) + 0.55 * smooth(win(p, [0.4, 0.45]));
+}
+
+/** Light moods: outside at dusk, and under the roofs (darker, the braziers carry the light). */
+const MOOD = {
+  out: { hemi: 1.45, sun: 3.1, bounce: 0.9, exposure: 1.0, fog: new THREE.Color('#bb7954') },
+  in: { hemi: 0.42, sun: 2.4, bounce: 0.15, exposure: 1.22, fog: new THREE.Color('#2a170c') },
+};
 
 /** Cubic Hermite from 0 to 1: speed 0 at a stop, 1 when the camera flows through a key. */
 function hermite(t: number, v0: number, v1: number) {
@@ -71,6 +90,8 @@ export class World {
   private waterTime?: { value: number };
   private textures: THREE.Texture[] = [];
   private canvas: HTMLCanvasElement;
+  private life?: Life;
+  private lights: { hemi?: THREE.HemisphereLight; sun?: THREE.DirectionalLight; bounce?: THREE.DirectionalLight; lamps: THREE.PointLight[] } = { lamps: [] };
 
   constructor({ canvas, onReady, onError }: WorldOptions) {
     this.canvas = canvas;
@@ -134,9 +155,11 @@ export class World {
     s.fog = new THREE.Fog('#bb7954', 160, 900);
     buildEveningSky(s, v3(KEYS[0].pos), PYRAMID);
 
-    s.add(new THREE.HemisphereLight('#e5eafa', '#bfaa87', 1.85));
+    // dusk: a cool sky above, warm sand below, a low amber sun
+    const hemi = new THREE.HemisphereLight('#c8d3f0', '#b98d5f', MOOD.out.hemi);
+    s.add(hemi);
     // A low sun over the pyramid; everything is static, so its shadow is drawn once.
-    const sun = new THREE.DirectionalLight('#ffdcaa', 2.8);
+    const sun = new THREE.DirectionalLight('#ffc98a', MOOD.out.sun);
     sun.position.set(-60, 52, -60);
     sun.target.position.set(0, 0, -5);
     sun.castShadow = true;
@@ -148,9 +171,12 @@ export class World {
     sun.shadow.autoUpdate = false;
     sun.shadow.needsUpdate = true;
     s.add(sun, sun.target);
-    const bounce = new THREE.DirectionalLight('#ffe7c9', 1.05);
+    const bounce = new THREE.DirectionalLight('#ffd9b0', MOOD.out.bounce);
     bounce.position.set(8, 9, 24);
     s.add(bounce);
+    this.lights.hemi = hemi;
+    this.lights.sun = sun;
+    this.lights.bounce = bounce;
 
     const sand = sandTexture(this.aniso);
     this.textures.push(sand);
@@ -174,14 +200,20 @@ export class World {
     this.scene.add(temple);
 
     // inside, under the roofs: warm lamp light down the axis
+    // soft fill high under the roofs, so the painted ceilings don't go black
     const lamp = (at: readonly number[], power: number, reach: number) => {
-      const l = new THREE.PointLight('#ffbf73', power, reach, 1.8);
+      const l = new THREE.PointLight('#ffb468', power, reach, 1.8);
       l.position.set(at[0], at[1], at[2]);
       this.scene.add(l);
+      this.lights.lamps.push(l);
+      (l.userData as { base: number }).base = power;
     };
-    lamp(M(0, 18, -1), 70, 34); // hypostyle, high under the roof
-    lamp(M(0, 12, -7.5), 45, 26); // sanctuary hall
-    lamp(M(0, 6, -9.4), 14, 10); // over the shrine
+    lamp(M(0, 18, -1), 40, 34); // hypostyle
+    lamp(M(0, 13, -7.5), 26, 26); // sanctuary hall
+
+    // what moves: braziers, light shafts, dust, birds, pennants
+    this.life = new Life(this.mobile, temple);
+    this.scene.add(this.life.group);
   }
 
   /* ------------------------------------------------------------- camera */
@@ -210,8 +242,17 @@ export class World {
     if (!this.ready || this.disposed) return;
     const p = this.progress;
     this.place(p);
-    this.renderer.toneMappingExposure = 1.02 * (1 + 2.5 * this.flash(p) ** 2);
-    if (this.waterTime) this.waterTime.value = this.clock.getElapsedTime();
+    const k = insideAt(p);
+    const { hemi, sun, bounce, lamps } = this.lights;
+    if (hemi) hemi.intensity = lerp(MOOD.out.hemi, MOOD.in.hemi, k);
+    if (sun) sun.intensity = lerp(MOOD.out.sun, MOOD.in.sun, k);
+    if (bounce) bounce.intensity = lerp(MOOD.out.bounce, MOOD.in.bounce, k);
+    lamps.forEach((l) => (l.intensity = (l.userData as { base: number }).base * k));
+    (this.scene.fog as THREE.Fog | null)?.color.copy(MOOD.out.fog).lerp(MOOD.in.fog, k);
+    this.renderer.toneMappingExposure = lerp(MOOD.out.exposure, MOOD.in.exposure, k) * (1 + 2.5 * this.flash(p) ** 2);
+    const time = this.clock.getElapsedTime();
+    if (this.waterTime) this.waterTime.value = time;
+    this.life?.update(time, k);
     this.composer.render();
   }
 
@@ -271,6 +312,7 @@ export class World {
       });
     });
     this.textures.forEach((t) => t.dispose());
+    this.life?.dispose();
     this.composer.dispose();
     this.target.dispose();
     this.renderer.dispose();

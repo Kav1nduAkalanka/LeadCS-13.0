@@ -5,12 +5,8 @@ import Lenis from 'lenis';
 import { prefersReducedMotion, setLenis } from './lib/motion';
 import ScrollProgress from './components/ScrollProgress';
 import Navbar from './components/Navbar';
-import Intro from './components/Intro';
+import Journey from './components/Journey';
 import Loader from './components/film/Loader';
-import About from './components/About';
-import Sunrise from './components/Sunrise';
-import PhotoSlideshow from './components/PhotoSlideshow';
-import Merch from './components/Merch';
 import Contact from './components/Contact';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -49,11 +45,7 @@ export default function App() {
       <ScrollProgress />
       <Navbar />
       <main id="main">
-        <Intro />
-        <About />
-        <Sunrise />
-        <PhotoSlideshow />
-        <Merch />
+        <Journey />
       </main>
       <Contact />
     </>

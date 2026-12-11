@@ -35,7 +35,7 @@ There are no tests or linters. Before finishing any change, run `npx tsc -b` and
 
 ```
 src/leadcs/
-  App.tsx                 page order: Loader, ScrollProgress, Navbar, Intro (ends on the Hero), About, Sunrise, PhotoSlideshow, Merch, Contact
+  App.tsx                 page order: Loader, ScrollProgress, Navbar, Journey, Contact
   data.ts                 ALL editable content: SITE, NAV, PHOTOS, TEAM, MERCH, FILM, INTRO, ABOUT, PROPHECY, TRIALS, KEEPERS, COUNTDOWN, VENUE, FAQS, MODEL_CREDITS (placeholders marked TBD: `git grep TBD`)
   leadcs.css              theme tokens + global/keyframe CSS (intro film styles at the bottom)
   lib/motion.ts           reduced-motion / pointer checks, Lenis handle, scrollToTarget, seeded RNG
@@ -43,7 +43,8 @@ src/leadcs/
   hooks/useMagnetic.ts    magnetic hover (legacy hero only; the live site no longer uses it)
   components/
     film/Loader.tsx       lotus-ring preloader + ENTER gate; locks scroll until entered
-    Intro.tsx             the opening: the 3D walk into the pyramid, story subtitles, gold flash, then the hero
+    Journey.tsx           THE PAGE: the temple world on a sticky canvas, one HTML panel per section; static sections as the fallback
+    Intro.tsx             the previous opening (walk into the pyramid; no longer rendered, kept for reference)
     Hero.tsx              poster, LEAD CS title, Register + Merch; the intro's last frame (`layer`) or a plain section (fallback)
     About.tsx             after the hero: headline, statement, facts, aftermovie
   lib/ready.ts            `introReady`: the loader waits for the intro's 3D scene (20 s limit); `introTimedOut`: the limit was hit, the intro shows the plain hero
@@ -53,10 +54,11 @@ src/leadcs/
     hall/processionalCourt.ts  the outside: evening court (columns, canal, palms, painted pylon, stepped pyramid) + painted evening sky
     hall/textures.ts      procedural canvas textures: neutral stone courses, rippled sand, carved glyphs
     hall/timeline.ts      the intro's pacing (`H`): beats as windows of scroll progress
-    world/World.ts        the journey world (in progress, not on the page yet): the evening court leading to the
+    world/World.ts        the journey world: light moods (`insideAt`, `MOOD`), the evening court leading to the
                           Egyptian Temple model; one camera, one scroll span; preview at /world.html (dev only)
     world/route.ts        the journey's camera route: SECTIONS (a station per section), KEYS (camera keys; M() places
                           a point in temple-model units), FLASH (the light that hides the shrine → sky cut)
+    world/life.ts         what moves: braziers, light shafts, dust, birds, pennants
     hero/*                the PREVIOUS hero (no longer rendered; shapes.ts is still used by film + Contact)
     About, Sunrise, PhotoSlideshow, Merch, Contact, Team, Navbar, ...
 public/assets/            static media referenced from data.ts (3D models for the About walk in public/assets/hall/)
@@ -124,9 +126,13 @@ public/assets/            static media referenced from data.ts (3D models for th
 - Work on a feature branch; don't commit straight to `main` unless the owner asks.
 - Don't commit `dist/`, `node_modules/`, or an incidental `package-lock.json` change from a plain `npm install`.
 
-## The journey world (`world/`, in progress)
+## The journey (`Journey.tsx` + `world/`): the page
 
-- Direction (Dec 2026): the whole site becomes one camera journey through an Egyptian temple, outdoors, replacing the planned chambers inside the pyramid. Preview it at `/world.html` in dev (`?p=0.45` opens at that progress; `window.__world.debug(p)` jumps). It is not in the production build or on the page yet.
+- Direction (Dec 2026): the whole site is one camera journey through an Egyptian temple. `Journey` is `section#home` (`SCREENS` × 100vh, sticky canvas); one ScrollTrigger maps it to `p` and `render(p)` fades the panels (`data-panel="start,end"`, windows from `SECTIONS` in `route.ts`) and the flash, and moves the camera. Panels are only clickable while shown (`inert` otherwise).
+- Anchors `#about`, `#showcase`, `#merch` are 1px divs at their stations' scroll positions, so the navbar and hash links still work. The Navbar only goes into its light style over a real `section#showcase` / `section#merch` (the fallback).
+- Fallback (reduced motion, no WebGL, failed load, or the loader's 20 s limit): the old sections, Hero, About, Sunrise, PhotoSlideshow, Merch.
+- Light: `insideAt(p)` (0 outdoors, 0.45 in the unroofed court, 1 under the roofs) blends two moods in `World.ts` (`MOOD.out` dusk, `MOOD.in` dark with brazier light); the braziers, shafts and dust in `life.ts` follow it.
+- Dev: `/world.html` shows the world alone (`?p=0.45` opens there); `window.__world.debug(p)` jumps the camera on localhost. A hidden browser pane pauses animation, so the loader never readies there.
 - Route: evening court (opening) → before the pylon and its colossi (hero) → open court (About) → the painted portico (Prophecy) → the three column bays of the hypostyle (Three Trials) → sanctuary hall (Showcase) → the shrine (Treasury) → a flash of light, cut → above the court, the colossi (Keepers) → over the pylon to the pyramid and sun (Claim) → the whole temple from above (Apex). Stations and timing live in `world/route.ts`.
 - The temple is "Egyptian Temple" by CG BANG! (CC BY 4.0), `public/assets/world/temple.glb` (2.4 MB; metal/roughness/occlusion maps dropped, normals at 512). Source: `Svgs/egyptian_temple.zip`, unzipped to `Svgs/egyptian_temple/` for `scripts/optimize-hall.mjs` (job `temple`). Scale and placement: `TEMPLE` in `route.ts` (1 model unit = 4 m, pylon front at z = 0).
 - The court is `buildProcessionalCourt(..., { pylon: false, pyramid })`: the temple stands where its code-built pylon was, and the pyramid moves back behind the temple.

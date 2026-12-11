@@ -76,7 +76,8 @@ export default function Navbar({ currentPage = 'home' }: { currentPage?: 'home' 
         setOnLight(contactTop > y);
         return;
       }
-      const lightEl = document.getElementById('showcase') ?? document.getElementById('merch');
+      // the light papyrus sections (in the journey these ids are only anchors, over the dark world)
+      const lightEl = document.querySelector<HTMLElement>('section#showcase, section#merch');
       const lightTop = lightEl ? lightEl.getBoundingClientRect().top : Infinity;
       setOnLight(lightTop <= y && contactTop > y);
     };
