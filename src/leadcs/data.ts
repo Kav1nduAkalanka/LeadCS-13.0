@@ -279,9 +279,10 @@ export const FAQS: FaqItem[] = [
   },
 ];
 
-/** 3D models in the intro walk (public/assets/hall, shrunk by scripts/optimize-hall.mjs). CC BY needs this credit in the footer. */
+/** 3D models (public/assets/hall and public/assets/world, shrunk by scripts/optimize-hall.mjs). CC BY needs this credit in the footer. */
 export const MODEL_CREDITS = [
   { title: 'Egypt Chamber for AR & VR Games', author: 'arloopa', url: 'https://sketchfab.com/3d-models/egypt-chamber-for-ar-vr-games-80f945448d7146edb32b78a14caa0910', license: 'Sketchfab Standard' },
   { title: 'Egyptian Door', author: 'unreal.guru', url: 'https://sketchfab.com/3d-models/egyptian-door-8117c32e4d9f4d70935dd197d89abf0f', license: 'CC BY 4.0' },
   { title: 'Egyptian temple torch', author: 'saltoc in training', url: 'https://sketchfab.com/3d-models/egyptian-temple-torch-083866f469a247a5947068a4392ec3de', license: 'CC BY 4.0' },
+  { title: 'Egyptian Temple', author: 'CG BANG!', url: 'https://sketchfab.com/3d-models/egyptian-temple-c46e7c4460ab4bea9628823a037068ed', license: 'CC BY 4.0' },
 ];

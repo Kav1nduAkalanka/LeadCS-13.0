@@ -2,7 +2,12 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seeded, stoneTexture } from './textures';
 
-const PYRAMID = { half: 38, height: 42, z: -71 };
+export type Pyramid = { half: number; height: number; z: number };
+const PYRAMID: Pyramid = { half: 38, height: 42, z: -71 };
+
+/** `pylon: false` leaves the gate out (the journey puts the temple model there);
+ * `pyramid` moves the stepped pyramid (and the sun behind it). */
+export type CourtOptions = { pylon?: boolean; pyramid?: Pyramid };
 
 /** Painted panels on the pylon. The falcon faces inward on both wings. */
 function falconPanel(relief?: HTMLCanvasElement) {
@@ -171,7 +176,8 @@ function courtColumn(room: THREE.Object3D) {
 
 /** Batch architecture and foliage by finish. Colours are baked per facet
  * so the silhouettes and warm edge-light stay readable through the camera move. */
-export function buildProcessionalCourt(scene: THREE.Scene, doorWidth: number, doorHeight: number, room: THREE.Object3D, aniso: number) {
+export function buildProcessionalCourt(scene: THREE.Scene, doorWidth: number, doorHeight: number, room: THREE.Object3D, aniso: number, opts: CourtOptions = {}) {
+  const withPylon = opts.pylon ?? true;
   const columns = courtColumn(room);
   let columnIndex = 0;
   if (columns) {
@@ -228,7 +234,7 @@ export function buildProcessionalCourt(scene: THREE.Scene, doorWidth: number, do
 
   // A stepped pyramid catches a raking light. Every course shares the apex silhouette.
   const courses = 38;
-  const { half, height, z: pyramidZ } = PYRAMID;
+  const { half, height, z: pyramidZ } = opts.pyramid ?? PYRAMID;
   const h = height / courses;
   const masonryCourses = courses - 3;
   // One gold pyramidion meets the final blue course on the same square footprint.
@@ -249,11 +255,12 @@ export function buildProcessionalCourt(scene: THREE.Scene, doorWidth: number, do
   const gold = '#c6a271', teal = '#62776a', brick = '#a26948';
   const water = canalWater();
   const surface = new THREE.PlaneGeometry(5.85, 85).rotateX(-Math.PI / 2);
-  const relief = corridorRelief(room);
+  const relief = withPylon ? corridorRelief(room) : undefined;
+  const inner = doorWidth / 2;
+  if (withPylon) {
   const panelMap = falconPanel(relief);
   const panelMat = new THREE.MeshStandardMaterial({ map: panelMap, roughness: 0.96, side: THREE.DoubleSide });
   const panelGeo = new THREE.PlaneGeometry(13.5, 11.25);
-  const inner = doorWidth / 2;
   for (const side of [-1, 1]) {
     // Sloping outer walls framing the lower lintel. A recessed painted panel
     // and a stacked cavetto cornice break up each face at close range.
@@ -277,6 +284,7 @@ export function buildProcessionalCourt(scene: THREE.Scene, doorWidth: number, do
   box(0, doorHeight + 2, -2.45, doorWidth + 1.5, 0.28, 5.5, gold);
   const seal = new THREE.CylinderGeometry(0.66, 0.66, 0.18, 32).rotateX(Math.PI / 2);
   place(seal, 0, doorHeight + 1, 0.2, gold);
+  }
 
   const rnd = seeded(1213);
   for (const side of [-1, 1]) {
@@ -341,13 +349,13 @@ export function buildProcessionalCourt(scene: THREE.Scene, doorWidth: number, do
     scene.add(pool);
   }
   // The threshold continues into a recessed passage with repeated stone reveals.
-  for (const side of [-1, 1]) {
+  if (withPylon) for (const side of [-1, 1]) {
     box(side * (inner + 0.55), doorHeight / 2, -8.6, 1.15, doorHeight, 8, '#9d8262');
     for (const z of [-5.6, -8.6, -11.6]) {
       box(side * (inner - 0.02), doorHeight / 2, z, 0.34, doorHeight, 0.48, '#b99c74');
     }
   }
-  box(0, doorHeight + 0.3, -8.6, doorWidth + 1, 0.65, 8, '#9b805e');
+  if (withPylon) box(0, doorHeight + 0.3, -8.6, doorWidth + 1, 0.65, 8, '#9b805e');
   if (relief) {
     const map = new THREE.CanvasTexture(relief);
     map.colorSpace = THREE.SRGBColorSpace;
@@ -444,7 +452,7 @@ function canalWater() {
 
 /** A world-space matte behind the architecture. Painting the sun and high clouds
  * together gives crisp print-like edges and keeps their parallax at the horizon. */
-export function buildEveningSky(scene: THREE.Scene, openingEye: THREE.Vector3) {
+export function buildEveningSky(scene: THREE.Scene, openingEye: THREE.Vector3, pyramid: Pyramid = PYRAMID) {
   const canvas = document.createElement('canvas');
   canvas.width = 3072;
   canvas.height = 1024;
@@ -466,8 +474,8 @@ export function buildEveningSky(scene: THREE.Scene, openingEye: THREE.Vector3) {
   // Project the summit onto the sky matte from the opening camera. Its lower
   // 400 metres contain the painting and the upper half extends the zenith.
   const skyZ = -410, paintedHeight = 400, skyTop = 355;
-  const distanceRatio = (skyZ - openingEye.z) / (PYRAMID.z - openingEye.z);
-  const sunHeight = openingEye.y + (PYRAMID.height - openingEye.y) * distanceRatio;
+  const distanceRatio = (skyZ - openingEye.z) / (pyramid.z - openingEye.z);
+  const sunHeight = openingEye.y + (pyramid.height - openingEye.y) * distanceRatio;
   const cx = W / 2, cy = H * (skyTop - sunHeight) / paintedHeight;
   const halo = g.createRadialGradient(cx, cy, 84, cx, cy, 258);
   halo.addColorStop(0, 'rgba(255,200,118,0.86)');

@@ -53,6 +53,10 @@ src/leadcs/
     hall/processionalCourt.ts  the outside: evening court (columns, canal, palms, painted pylon, stepped pyramid) + painted evening sky
     hall/textures.ts      procedural canvas textures: neutral stone courses, rippled sand, carved glyphs
     hall/timeline.ts      the intro's pacing (`H`): beats as windows of scroll progress
+    world/World.ts        the journey world (in progress, not on the page yet): the evening court leading to the
+                          Egyptian Temple model; one camera, one scroll span; preview at /world.html (dev only)
+    world/route.ts        the journey's camera route: SECTIONS (a station per section), KEYS (camera keys; M() places
+                          a point in temple-model units), FLASH (the light that hides the shrine → sky cut)
     hero/*                the PREVIOUS hero (no longer rendered; shapes.ts is still used by film + Contact)
     About, Sunrise, PhotoSlideshow, Merch, Contact, Team, Navbar, ...
 public/assets/            static media referenced from data.ts (3D models for the About walk in public/assets/hall/)
@@ -119,3 +123,10 @@ public/assets/            static media referenced from data.ts (3D models for th
 
 - Work on a feature branch; don't commit straight to `main` unless the owner asks.
 - Don't commit `dist/`, `node_modules/`, or an incidental `package-lock.json` change from a plain `npm install`.
+
+## The journey world (`world/`, in progress)
+
+- Direction (Dec 2026): the whole site becomes one camera journey through an Egyptian temple, outdoors, replacing the planned chambers inside the pyramid. Preview it at `/world.html` in dev (`?p=0.45` opens at that progress; `window.__world.debug(p)` jumps). It is not in the production build or on the page yet.
+- Route: evening court (opening) → before the pylon and its colossi (hero) → open court (About) → the painted portico (Prophecy) → the three column bays of the hypostyle (Three Trials) → sanctuary hall (Showcase) → the shrine (Treasury) → a flash of light, cut → above the court, the colossi (Keepers) → over the pylon to the pyramid and sun (Claim) → the whole temple from above (Apex). Stations and timing live in `world/route.ts`.
+- The temple is "Egyptian Temple" by CG BANG! (CC BY 4.0), `public/assets/world/temple.glb` (2.4 MB; metal/roughness/occlusion maps dropped, normals at 512). Source: `Svgs/egyptian_temple.zip`, unzipped to `Svgs/egyptian_temple/` for `scripts/optimize-hall.mjs` (job `temple`). Scale and placement: `TEMPLE` in `route.ts` (1 model unit = 4 m, pylon front at z = 0).
+- The court is `buildProcessionalCourt(..., { pylon: false, pyramid })`: the temple stands where its code-built pylon was, and the pyramid moves back behind the temple.
