@@ -47,6 +47,16 @@ export default function Intro() {
     const chars = Array.from(hero.querySelectorAll<HTMLElement>('[data-tchar]'));
     const details = Array.from(hero.querySelectorAll<HTMLElement>('[data-details]'));
     const skip = $('[data-skip]');
+    // the navbar stays out of the film: it appears with the hero
+    const nav = document.querySelector<HTMLElement>('[data-site-nav]');
+    let navOn: boolean | null = null;
+    const showNav = (on: boolean) => {
+      if (!nav || on === navOn) return;
+      navOn = on;
+      nav.style.opacity = on ? '' : '0'; // the header's own transition fades it
+      nav.inert = !on; // hidden: no clicks, no tab stops
+      nav.setAttribute('aria-hidden', on ? 'false' : 'true');
+    };
     let scene: HallScene | null = null;
     let sceneReady = false;
     let inView = true;
@@ -70,6 +80,7 @@ export default function Intro() {
       lastP = p;
       show(opening, band(p, H.opening), -8);
       show(skip, p < H.reveal[0] ? 1 : 0);
+      showNav(p >= H.reveal[0]);
       skip.inert = p >= H.reveal[0];
       subs.forEach((s, i) => show(s, band(p, subWindow(i, subs.length)), 12));
       // gold twice: the door of light blinds (and fades as the chamber appears), then the painted door
@@ -163,6 +174,7 @@ export default function Intro() {
       cancelled = true;
       st.kill();
       skip.removeEventListener('click', onSkip);
+      showNav(true);
       vis.disconnect();
       window.removeEventListener('resize', onResize);
       scene?.dispose();
