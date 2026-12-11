@@ -4,3 +4,7 @@ dist
 *.tsbuildinfo
 .env
 .env.*
+
+# Raw sources (stock SVGs, Sketchfab .glb downloads, artwork exports): keep a copy outside the repo
+Svgs/
+LeadCS-Artwork/
