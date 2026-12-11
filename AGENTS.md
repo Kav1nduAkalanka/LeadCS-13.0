@@ -43,7 +43,7 @@ src/leadcs/
   hooks/useMagnetic.ts    magnetic hover (legacy hero only; the live site no longer uses it)
   components/
     film/Loader.tsx       lotus-ring preloader + ENTER gate; locks scroll until entered
-    Journey.tsx           THE PAGE: the temple world on a sticky canvas, one HTML panel per section; static sections as the fallback
+    Journey.tsx           THE PAGE: the temple world on a fixed canvas behind a normally scrolling page (opening, hero, a timeline of chapters); static sections as the fallback
     Intro.tsx             the previous opening (walk into the pyramid; no longer rendered, kept for reference)
     Hero.tsx              poster, LEAD CS title, Register + Merch; the intro's last frame (`layer`) or a plain section (fallback)
     About.tsx             after the hero: headline, statement, facts, aftermovie
@@ -56,7 +56,7 @@ src/leadcs/
     hall/timeline.ts      the intro's pacing (`H`): beats as windows of scroll progress
     world/World.ts        the journey world: light moods (`insideAt`, `MOOD`), the evening court leading to the
                           Egyptian Temple model; one camera, one scroll span; preview at /world.html (dev only)
-    world/route.ts        the journey's camera route: SECTIONS (a station per section), KEYS (camera keys; M() places
+    world/route.ts        the journey's camera route: STOPS (one per chapter, in page order), KEYS (camera keys; M() places
                           a point in temple-model units), FLASH (the light that hides the shrine → sky cut)
     world/life.ts         what moves: braziers, light shafts, dust, birds, pennants
     hero/*                the PREVIOUS hero (no longer rendered; shapes.ts is still used by film + Contact)
@@ -128,9 +128,13 @@ public/assets/            static media referenced from data.ts (3D models for th
 
 ## The journey (`Journey.tsx` + `world/`): the page
 
-- Direction (Dec 2026): the whole site is one camera journey through an Egyptian temple. `Journey` is `section#home` (`SCREENS` × 100vh, sticky canvas); one ScrollTrigger maps it to `p` and `render(p)` fades the panels (`data-panel="start,end"`, windows from `SECTIONS` in `route.ts`) and the flash, and moves the camera. Panels are only clickable while shown (`inert` otherwise).
-- Anchors `#about`, `#showcase`, `#merch` are 1px divs at their stations' scroll positions, so the navbar and hash links still work. The Navbar only goes into its light style over a real `section#showcase` / `section#merch` (the fallback).
+- Direction (Dec 2026): the whole site is one camera journey through an Egyptian temple, laid out like a timeline (technique from the MIT-licensed sen-3d-resume; none of its content or assets are used). Page order follows the Catalyst 7.0 structure the owner chose: opening → hero → I About (open court) → II Prophecy (portico) → III–V the three Trials (hypostyle bays) → VI Gallery (sanctuary) → VII the story (shrine) → flash → VIII Merch (above the court) → IX Partners (the whole temple) → X Claim (over the pylon to the pyramid) → footer.
+- How it works: the world is a `fixed` canvas behind `section#home`; the page scrolls normally. Every element with `data-stop="<id>"` is tied to `STOPS[id]` in `route.ts`. When its top reaches a line on screen (`data-line`, default `LINE = 0.3` of the screen height; the opening and hero use 0), the camera arrives at that stop. Between two stops the camera rests for the first and last `DWELL` share of the scroll and moves in the middle; `World.setTarget(p)` eases it there, so a fast wheel still glides. To add a chapter: add a stop to `STOPS` (and a camera key at that `p`), then a `<Chapter stop=…>` in `Journey.tsx`.
+- Chapters (`<Chapter>`): a dot on the line (gold while being read, `data-active`), "Chapter N · place", a heading and the content, which rise in one after another once (`[data-entry][data-in] [data-r]` in `leadcs.css`). On phones each chapter sits on a dark card. On wide screens the picture is shifted left (`offset` in `World`, via `setViewOffset`) so the temple isn't hidden behind the text.
+- `.world-grain` (leadcs.css) is the film grain over the world; `.grain` is the older papyrus texture on the light sections.
+- Anchors: chapters carry the ids `#about`, `#showcase`, `#merch`, so the navbar and hash links work. The Navbar and ScrollProgress only switch to their light style over a real `section#showcase` / `section#merch` (the fallback).
 - Fallback (reduced motion, no WebGL, failed load, or the loader's 20 s limit): the old sections, Hero, About, Sunrise, PhotoSlideshow, Merch.
+- Partners content is `PARTNERS` in `data.ts` (TBD).
 - Light: `insideAt(p)` (0 outdoors, 0.45 in the unroofed court, 1 under the roofs) blends two moods in `World.ts` (`MOOD.out` dusk, `MOOD.in` dark with brazier light); the braziers, shafts and dust in `life.ts` follow it.
 - Dev: `/world.html` shows the world alone (`?p=0.45` opens there); `window.__world.debug(p)` jumps the camera on localhost. A hidden browser pane pauses animation, so the loader never readies there.
 - Route: evening court (opening) → before the pylon and its colossi (hero) → open court (About) → the painted portico (Prophecy) → the three column bays of the hypostyle (Three Trials) → sanctuary hall (Showcase) → the shrine (Treasury) → a flash of light, cut → above the court, the colossi (Keepers) → over the pylon to the pyramid and sun (Claim) → the whole temple from above (Apex). Stations and timing live in `world/route.ts`.

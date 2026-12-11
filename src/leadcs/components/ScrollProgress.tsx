@@ -19,7 +19,8 @@ export default function ScrollProgress() {
 
   useEffect(() => {
     // sections on light papyrus: the indicator turns dark over them
-    const lightEls = LIGHT_SECTIONS.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    // real light sections only (in the journey, #showcase and #merch are chapters over the dark world)
+    const lightEls = LIGHT_SECTIONS.map((id) => document.querySelector<HTMLElement>(`section#${id}`)).filter((el): el is HTMLElement => !!el);
 
     const sync = (progress: number) => {
       const track = trackRef.current;

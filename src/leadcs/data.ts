@@ -248,6 +248,16 @@ export const VENUE = {
   ],
 };
 
+/* ---------- Partners ---------- */
+/** TBD: the presenting partner and the partner list, once announced. */
+export const PARTNERS = {
+  presenting: { name: 'To be announced', text: 'Our presenting partner walks beside LeadCS 13.0 from the first day to the last. Their name will be revealed soon.' },
+  /** Logos: { name, logoSrc, url }. Empty = "announcements coming soon". */
+  current: [] as { name: string; logoSrc: string; url: string }[],
+  pitch: 'Want your name on these walls? Build LeadCS 13.0 with us.',
+  cta: 'Become a partner',
+};
+
 /* ---------- FAQ (Apex) ---------- */
 export type FaqItem = { q: string; a: string };
 

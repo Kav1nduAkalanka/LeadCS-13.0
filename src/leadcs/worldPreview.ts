@@ -3,7 +3,7 @@
    the world replaces the page's sections. `?p=0.45` opens at that progress;
    `window.__world.debug(p)` jumps from the console. */
 import { World } from './components/world/World';
-import { SECTIONS } from './components/world/route';
+import { STOPS } from './components/world/route';
 
 const SCREENS = 24;
 
@@ -36,8 +36,8 @@ function update() {
   const p = max() > 0 ? window.scrollY / max() : 0;
   world.setProgress(p);
   flash.style.opacity = world.flash(p).toFixed(3);
-  const here = SECTIONS.find((s) => p >= s.at[0] - 0.02 && p <= s.at[1] + 0.02);
-  hud.textContent = `${p.toFixed(3)}  ${here ? here.label : '…'}`;
+  const here = Object.entries(STOPS).find(([, at]) => Math.abs(p - at) < 0.02)?.[0];
+  hud.textContent = `${p.toFixed(3)}  ${here ?? "…"}`;
 }
 window.addEventListener('scroll', update, { passive: true });
 window.addEventListener('resize', () => {

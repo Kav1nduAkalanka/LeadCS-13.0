@@ -7,7 +7,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { buildEveningSky, buildProcessionalCourt, type Pyramid } from '../hall/processionalCourt';
 import { sandTexture } from '../hall/textures';
-import { FLASH, KEYS, M, TEMPLE, type Key } from './route';
+import { FLASH, INSIDE, KEYS, M, TEMPLE, type Key } from './route';
 import { Life } from './life';
 
 /* ------------------------------------------------------------------
@@ -26,7 +26,18 @@ import { Life } from './life';
 const PYRAMID: Pyramid = { half: 90, height: 108, z: -250 };
 const DOOR = { w: 5.6, h: 10.5 };
 
-export type WorldOptions = { canvas: HTMLCanvasElement; onReady?: () => void; onError?: (e: unknown) => void };
+export type WorldOptions = {
+  canvas: HTMLCanvasElement;
+  /** The page's light overlay for the cut; the world sets its opacity every frame. */
+  flash?: HTMLElement;
+  /**
+   * How far the picture's centre moves left (0–0.5 of the width) from a given progress on:
+   * the page reads its text on the right, so the temple sits left of centre.
+   */
+  offset?: { from: number; amount: number };
+  onReady?: () => void;
+  onError?: (e: unknown) => void;
+};
 
 type Leg = { keys: Key[]; pos: THREE.CatmullRomCurve3; look: THREE.CatmullRomCurve3 };
 
@@ -43,7 +54,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
  */
 export function insideAt(p: number) {
   if (p >= FLASH.cut) return 0;
-  return 0.45 * smooth(win(p, [0.19, 0.25])) + 0.55 * smooth(win(p, [0.4, 0.45]));
+  return 0.45 * smooth(win(p, INSIDE.court)) + 0.55 * smooth(win(p, INSIDE.roof));
 }
 
 /** Light moods: outside at dusk, and under the roofs (darker, the braziers carry the light). */
@@ -80,6 +91,11 @@ export class World {
   private target: THREE.WebGLRenderTarget;
   private legs = buildLegs(KEYS);
   private progress = 0;
+  /** Where the camera is heading; the drawn progress eases towards it. */
+  private goal = 0;
+  private last = 0;
+  private flashEl?: HTMLElement;
+  private offset?: WorldOptions['offset'];
   private raf = 0;
   private running = false;
   private ready = false;
@@ -93,8 +109,10 @@ export class World {
   private life?: Life;
   private lights: { hemi?: THREE.HemisphereLight; sun?: THREE.DirectionalLight; bounce?: THREE.DirectionalLight; lamps: THREE.PointLight[] } = { lamps: [] };
 
-  constructor({ canvas, onReady, onError }: WorldOptions) {
+  constructor({ canvas, flash, offset, onReady, onError }: WorldOptions) {
     this.canvas = canvas;
+    this.flashEl = flash;
+    this.offset = offset;
     this.mobile = window.matchMedia('(max-width: 767px)').matches;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.mobile ? 1.5 : 2));
@@ -238,10 +256,36 @@ export class World {
     return Math.max(win(p, FLASH.in), 0) * (p < FLASH.cut ? 1 : 1 - win(p, FLASH.out));
   }
 
+  /** Shift the picture's centre left on wide screens (the text is on the right). */
+  private frame(p: number) {
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
+    const o = this.offset;
+    const k = o && w / h > 1.1 ? o.amount * smooth(win(p, [o.from - 0.05, o.from])) : 0;
+    if (k < 0.001) {
+      if (this.camera.view?.enabled) this.camera.clearViewOffset();
+      return;
+    }
+    // a wider frame, of which we show the right-hand part: its centre lands left of ours
+    this.camera.setViewOffset(w * (1 + 2 * k), h, w * 2 * k, 0, w, h);
+  }
+
   private renderFrame() {
     if (!this.ready || this.disposed) return;
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - (this.last || now)) / 1000);
+    this.last = now;
+    // ease towards the target: a fast scroll still glides
+    this.progress += (this.goal - this.progress) * (1 - Math.pow(0.04, dt));
+    if (Math.abs(this.goal - this.progress) < 1e-5) this.progress = this.goal;
     const p = this.progress;
+    this.frame(p);
     this.place(p);
+    if (this.flashEl) {
+      const f = this.flash(p);
+      this.flashEl.style.opacity = f.toFixed(3);
+      this.flashEl.style.visibility = f > 0.002 ? 'visible' : 'hidden';
+    }
     const k = insideAt(p);
     const { hemi, sun, bounce, lamps } = this.lights;
     if (hemi) hemi.intensity = lerp(MOOD.out.hemi, MOOD.in.hemi, k);
@@ -258,9 +302,21 @@ export class World {
 
   /* ------------------------------------------------------------- control */
 
+  /** Jump to progress p (no easing). */
   setProgress(p: number) {
-    this.progress = clamp01(p);
+    this.progress = this.goal = clamp01(p);
     if (!this.running) this.renderFrame();
+  }
+
+  /** Head for progress p: the camera eases there over the next frames (needs start()). */
+  setTarget(p: number) {
+    this.goal = clamp01(p);
+    if (!this.running) this.renderFrame();
+  }
+
+  /** The progress being drawn (eased), e.g. for the page's own overlays. */
+  get shown() {
+    return this.progress;
   }
 
   start() {
@@ -287,6 +343,7 @@ export class World {
     this.camera.aspect = w / h;
     // phones are tall: widen the lens so the rooms still read
     this.camera.fov = w / h < 0.8 ? 68 : 50;
+    this.frame(this.progress);
     this.camera.updateProjectionMatrix();
     this.renderFrame();
   }

@@ -159,7 +159,7 @@ export class Life {
       n: count,
       params: Array.from({ length: count }, (_, i) => ({
         r: 26 + rnd() * 34,
-        h: 30 + rnd() * 22,
+        h: 22 + rnd() * 11, // below the camera at the summit, above it over the court
         speed: (0.1 + rnd() * 0.06) * (i % 3 === 0 ? -1 : 1),
         phase: rnd() * Math.PI * 2,
         cx: (rnd() - 0.5) * 20,
