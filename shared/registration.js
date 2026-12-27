@@ -8,5 +8,5 @@
  * Commit it to main, and the site follows about 2 minutes later.
  */
 export const registration = {
-  open: false,
+  open: true,
 };
