@@ -9,14 +9,18 @@ import { FIRST_PART, fromInside } from '../../lib/visit';
 import { getLenis, prefersReducedMotion } from '../../lib/motion';
 import { emit, on, sceneReady } from '../../lib/sceneBus';
 
-/** A phone opens the gate as soon as the gate itself is there, a computer waits for the river too. The rest is built while the visitor walks (see joinWorld). */
+/**
+ * A phone opens the gate as soon as the gate itself is there, a computer waits for the river too. The rest is built while the visitor walks
+ * the corridor (see joinWorld); a computer lets nobody out onto the river before all of it is there (see Prologue). Whoever comes back from
+ * another page has no corridor to walk: on a computer all of it is waited for here.
+ */
 const phone = window.matchMedia('(pointer: coarse)').matches;
-const NEEDED = Object.entries(PARTS).filter(([name]) => name === FIRST_PART && (!phone || fromInside));
+const NEEDED = Object.entries(PARTS).filter(([name]) => (phone ? fromInside && name === FIRST_PART : fromInside || name === FIRST_PART));
 const WORTH = NEEDED.reduce((sum, [, worth]) => sum + worth, 0);
 /** If nothing new has arrived for this long, open the gate with what there is. */
 const STALLED_MS = 12000;
 /** A slow connection: once the temple itself is there, let people in after this long; the rest follows while they walk. */
-const PATIENCE_MS = fromInside ? 22000 : 9000;
+const PATIENCE_MS = !fromInside ? 9000 : phone ? 22000 : 40000;
 
 /**
  * The ENTER gate: the words and the button, laid over the 3D temple that the prologue renders behind it

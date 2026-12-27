@@ -82,10 +82,15 @@ class World {
   private queue: { name: string; order: number; go: () => Promise<unknown> }[] = [];
   private building = false;
   /** Nobody can see a hiccup yet: the loading screen is up. */
-  private hurry = (() => {
+  private rushed = (() => {
     const boot = document.getElementById('boot');
     return Boolean(boot && !('open' in boot.dataset));
   })();
+  private rushedAll = false;
+  /** Or they look at a still picture, because they were quicker than the building: then nothing else matters. */
+  private get hurry() {
+    return this.rushed || this.waited;
+  }
   private scrolled = 0;
   /** Nothing is ready yet: the first scene may not keep anyone waiting. */
   private first = true;
@@ -135,7 +140,7 @@ class World {
         m.ready = true;
         this.first = false;
         // there is something to see: the others must not make it stutter (behind the loading screen nobody would notice)
-        if (!document.getElementById('boot')) this.hurry = false;
+        if (!document.getElementById('boot') && !(this.rushedAll && [...this.members.values()].some((x) => !x.ready))) this.rushed = false;
         part.onReady?.(scene);
       },
       (e) => {
@@ -150,9 +155,10 @@ class World {
     };
   }
 
-  /** The visitor is here already: build as fast as possible, until the first scene is there. */
-  rush() {
-    if (this.first) this.hurry = true;
+  /** The visitor is here already: build as fast as possible, until the first scene is there, or all of them. */
+  rush(all = false) {
+    this.rushedAll ||= all;
+    if (this.first || all) this.rushed = true;
   }
 
   private start() {
@@ -160,7 +166,7 @@ class World {
     this.started = true;
     // start modestly on a phone: going up later is not seen, a stutter is
     if (this.phone) this.quality = 0.85;
-    on('calm', () => (this.hurry = false));
+    on('calm', () => (this.rushed = false));
     const { canvas } = this;
     canvas.setAttribute('aria-hidden', 'true');
     canvas.className = 'world__canvas';
@@ -373,7 +379,7 @@ class World {
       });
       renderer.setRenderTarget(null);
       under.add(one);
-      if (under.size > (this.hurry ? 7 : this.waited ? 1 : this.busy && performance.now() - this.scrolled < 600 ? 0 : 2)) await Promise.race(under);
+      if (under.size > (this.hurry ? 7 : this.busy && performance.now() - this.scrolled < 600 ? 0 : 2)) await Promise.race(under);
       await this.lull();
     }
     await Promise.all(under);
