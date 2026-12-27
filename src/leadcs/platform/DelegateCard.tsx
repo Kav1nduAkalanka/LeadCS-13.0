@@ -81,6 +81,7 @@ export default function DelegateCard({ name }: { name: string }) {
 
   return (
     <div className={`prize ${drawn ? 'is-drawn' : ''}`}>
+      <div className="prize__stage">
       <div
         ref={card}
         className="prize__card"
@@ -111,6 +112,9 @@ export default function DelegateCard({ name }: { name: string }) {
           <input type="range" min={1} max={3} step={0.02} value={place.zoom} aria-label="Size of your photo" onChange={(e) => setPlace((p) => ({ ...p, zoom: Number(e.target.value) }))} />
         </label>
       )}
+      </div>
+      <div className="prize__share">
+        <p className="prize__call">Share your card and let everyone know you are coming!</p>
       <input ref={input} type="file" accept="image/*" hidden onChange={(e) => (void pick(e.target.files?.[0]), (e.target.value = ''))} />
       <div className="actions actions--center">
         {canShare && (
@@ -135,6 +139,7 @@ export default function DelegateCard({ name }: { name: string }) {
       <p role="status" className="hint text-center">
         {status || (photo ? 'Your photo stays on your device.' : '')}
       </p>
+      </div>
     </div>
   );
 }

@@ -1,11 +1,7 @@
-/* The registration page: one question at a time over the evening river, then the golden card in its stone chamber.
+/* The registration page: one question at a time over the evening river, then the golden card over the same river at night.
    Colours, fonts and the gold button come from leadcs.css. sections.css, which is for the home page, is not loaded here. */
 :root {
   --leaf: url('/assets/gold-leaf.webp');
-  --wall:
-    radial-gradient(ellipse 90% 620px at 62% 180px, rgba(255, 150, 62, 0.2), transparent 70%),
-    linear-gradient(rgba(16, 8, 4, 0.8), rgba(10, 5, 3, 0.92) 900px),
-    url('/assets/tomb/old_sandstone_02_diff.webp') top center / 640px;
 }
 .nav-home { display: inline-flex; min-height: 48px; align-items: center; }
 .nav-home img { width: auto; height: clamp(38px, 5.2svh, 46px); filter: drop-shadow(0 2px 8px rgba(10, 4, 2, 0.75)); transition: filter 0.4s ease; }
@@ -13,10 +9,12 @@
 .nav-home:focus-visible { outline: 2px solid #ffd98a; outline-offset: 3px; }
 @media (min-width: 2100px) and (min-height: 1000px) { .nav-home img { height: 66px; } }
 
-/* ---------- the chamber: dark sandstone, one torch ---------- */
+/* ---------- after the questions: the same river, now at night with every lantern lit ---------- */
+.evening { position: relative; isolation: isolate; min-height: 100svh; }
+.evening--night .sky::after { background: linear-gradient(90deg, rgba(14, 6, 16, 0.2), rgba(14, 6, 16, 0.74) 52%, rgba(14, 6, 16, 0.6)), linear-gradient(rgba(14, 6, 16, 0.5), transparent 26%); }
+@media (max-width: 999px) { .evening--night .sky::after { background: rgba(14, 6, 16, 0.62); } }
 .chamber {
   min-height: 100svh;
-  background: var(--wall);
   color: var(--color-papyrus);
   font-size: 17px;
   line-height: 1.6;
@@ -63,7 +61,8 @@
 button:disabled { opacity: 0.6; cursor: default; }
 
 /* ---------- the delegate's card, drawn on the device ---------- */
-.prize { perspective: 1400px; }
+.prize { display: grid; gap: 22px; justify-items: center; }
+.prize__stage { width: min(380px, 84vw); perspective: 1400px; }
 .prize__card { --x: 0.5; --y: 0.5; position: relative; transform: rotateY(calc((var(--x) - 0.5) * 20deg)) rotateX(calc((var(--y) - 0.5) * -14deg)); transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 40px 90px -14px rgba(0, 0, 0, 0.9), 0 0 120px rgba(255, 140, 40, 0.38); }
 .prize canvas { display: block; width: 100%; height: auto; opacity: 0; }
 .prize.is-drawn canvas { opacity: 1; }
@@ -73,23 +72,45 @@ button:disabled { opacity: 0.6; cursor: default; }
 .prize__grab:active { cursor: grabbing; }
 .prize__zoom { display: grid; justify-items: center; gap: 4px; margin-top: 18px; font-size: 15px; color: rgba(242, 230, 204, 0.86); }
 .prize__zoom input { width: min(260px, 100%); height: 32px; accent-color: var(--color-gold); }
-.prize .actions { position: relative; z-index: 1; margin-top: 24px; } /* above the shadow of the card */
-.prize .prize__photo { margin-top: 10px; }
-.prize .hint { min-height: 24px; margin-top: 4px; }
-.welcome { display: grid; justify-items: center; gap: 28px; padding-top: 4px; }
-.welcome__card { width: min(380px, 84vw); }
+/* sharing it is what this page is for */
+.prize__share { position: relative; z-index: 1; width: min(560px, 100%); padding: 20px 24px 12px; border: 1px solid rgba(240, 184, 76, 0.85); border-radius: 18px; background: radial-gradient(90% 120% at 50% 120%, rgba(255, 150, 40, 0.4), transparent 72%), rgba(30, 12, 6, 0.78); box-shadow: 0 0 54px rgba(255, 160, 50, 0.3); }
+.prize__call { font: 700 1.2rem/1.35 var(--font-nav); text-align: center; text-wrap: balance; color: #ffdc8f; }
+.prize__share .actions { gap: 12px 14px; margin-top: 14px; }
+.prize__share .prize__photo { margin-top: 4px; }
+.prize__share .hint:empty { display: none; }
+.welcome { display: grid; justify-items: center; gap: 26px; text-shadow: 0 1px 10px rgba(10, 4, 10, 0.8); }
 /* the first thing to be seen: it has worked */
 .welcome__done { display: grid; justify-items: center; text-align: center; }
-.welcome__done .title { font-size: clamp(2.05rem, min(4.4vw, 8.4svh), 4.6rem); }
-.welcome__done p { margin-top: 10px; font-size: 1.12rem; overflow-wrap: anywhere; }
+.welcome__done .title { font-size: clamp(2.05rem, min(4vw, 8.6svh), 4.2rem); }
 .welcome__seal { display: grid; place-items: center; width: 62px; height: 62px; margin-bottom: 14px; border-radius: 50%; color: #2b1402; background: linear-gradient(rgba(255, 246, 208, 0.55), transparent 45%, rgba(110, 58, 2, 0.36)), var(--leaf) center / 200px #e8b243; box-shadow: 0 0 0 3px #1b0f06, 0 0 0 5px #e0a640, 0 0 40px rgba(255, 176, 60, 0.75); }
-.welcome__words { max-width: 54ch; }
-.welcome__words p { margin-top: 18px; }
-@media (min-width: 860px) {
-  .welcome { grid-template: 'card done' auto 'card words' auto / min(400px, 40svh + 40px, 38vw) minmax(0, 1fr); align-content: center; gap: 0 clamp(50px, 7vw, 110px); }
-  .welcome__card { grid-area: card; align-self: center; width: 100%; }
-  .welcome__done { grid-area: done; align-self: end; justify-self: start; justify-items: start; text-align: left; }
-  .welcome__words { grid-area: words; justify-self: start; }
+.welcome__words { max-width: 56ch; text-align: center; }
+.welcome__more { display: grid; justify-items: center; }
+.welcome__more .actions { justify-content: center; margin: 0 0 10px; }
+.welcome__more .quiet { text-align: center; text-wrap: balance; }
+.welcome__more .outline { background: rgba(20, 8, 8, 0.55); }
+.welcome__more .outline:hover { background: var(--color-gold); }
+@media (min-width: 1000px) {
+  .evening .chamber__top { position: absolute; inset: 0 0 auto; z-index: 2; }
+  .evening .chamber__main { display: grid; align-content: center; width: min(1300px, 100%); min-height: 100svh; padding-block: 84px 24px; }
+  /* the card is as tall as the window */
+  .evening .chamber__main:has(.welcome) { padding: 22px clamp(48px, 6vw, 90px); }
+  .welcome { --apart: clamp(10px, 2.4svh, 26px); grid-template: 'card .' 1fr 'card done' auto 'card words' auto 'card share' auto 'card more' auto 'card .' 1fr / clamp(280px, (100svh - 50px) * 0.5625, 540px) minmax(0, 1fr); align-content: center; justify-items: start; gap: 0 clamp(44px, 6vw, 100px); }
+  .welcome > :is(.welcome__words, .welcome__more), .prize__share { margin-top: var(--apart); }
+  .prize { display: contents; }
+  .prize__stage { grid-area: card; align-self: center; width: 100%; }
+  .prize__share { grid-area: share; padding: clamp(12px, 2.4svh, 24px) 24px clamp(6px, 1.4svh, 14px); }
+  .welcome__done { grid-area: done; align-self: end; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 20px; justify-items: start; text-align: left; }
+  .welcome__seal { width: 56px; height: 56px; margin: 0; }
+  .welcome__done p { grid-column: 1 / -1; }
+  .welcome__words { grid-area: words; text-align: left; line-height: 1.5; }
+  .welcome__more { grid-area: more; justify-items: start; }
+  .welcome__more .quiet { min-height: 36px; }
+}
+/* a narrower window: the card, with the logo on it, stands where the page's own logo would be, and the title keeps clear of the way home */
+@media (min-width: 1000px) and (max-width: 1480px) {
+  .evening:has(.welcome) .chamber:not(.chamber--waiting) .nav-home { visibility: hidden; }
+  .welcome__done { padding-right: 150px; }
+  .welcome__done .title { font-size: clamp(2.05rem, min(3.3vw, 6.9svh), 3.4rem); }
 }
 /* it comes out of a blaze of light */
 .prize.is-drawn .prize__card { animation: blaze 1.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
@@ -97,14 +118,23 @@ button:disabled { opacity: 0.6; cursor: default; }
   from { opacity: 0; filter: brightness(5) blur(14px); transform: translateY(40px) rotateY(-50deg) scale(0.82); }
   45% { opacity: 1; }
 }
-.welcome__words .welcome__again { margin-top: 26px; }
 
-/* ---------- from the river to the card: the stone flares up, crosses over and is the card; the wall comes up behind it ---------- */
+/* ---------- newbies, before the card: AIESEC's own registration ---------- */
+.first { display: grid; justify-items: center; align-content: center; width: min(820px, 100%); min-height: min(620px, calc(100svh - 130px)); margin: 0 auto; padding: clamp(26px, 5svh, 52px) clamp(18px, 4vw, 56px); border: 2px solid #e8b243; border-radius: 22px; text-align: center; background: radial-gradient(90% 70% at 50% 100%, rgba(255, 150, 40, 0.34), transparent 75%), rgba(30, 12, 2, 0.82); animation: first-glow 2.6s ease-in-out infinite alternate; }
+@keyframes first-glow { from { box-shadow: 0 0 40px rgba(255, 160, 50, 0.25); } to { box-shadow: 0 0 90px rgba(255, 176, 60, 0.55); } }
+.first__done { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 1.05rem; text-align: left; }
+.first__done .welcome__seal { flex: none; width: 38px; height: 38px; margin: 0; }
+.first .title { margin-top: clamp(16px, 3.4svh, 30px); font-size: clamp(2.05rem, min(5vw, 9svh), 4.4rem); }
+.first__why { max-width: 48ch; margin: clamp(12px, 2.4svh, 22px) 0 clamp(18px, 3.4svh, 32px); font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.5; text-wrap: pretty; }
+.first__why b { color: #ffd272; }
+.first .hint { margin-top: 18px; }
+.first__answers { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 20px; }
+.first__answers .outline { min-height: 62px; border-width: 2px; }
+
+/* ---------- from the river to the card: the stone flares up, crosses over and is the card ---------- */
 .chamber--waiting { position: fixed; inset: 0; z-index: -5; overflow: hidden; visibility: hidden; }
 .chamber--waiting .prize.is-drawn .prize__card, .chamber--arrived .prize.is-drawn .prize__card { animation: none; }
-.chamber--arriving { position: relative; z-index: 2; isolation: isolate; background: none; }
-.chamber--arriving::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--wall); animation: wall-up 1.3s ease 0.1s both; }
-@keyframes wall-up { from { opacity: 0; } }
+.chamber--arriving { position: relative; z-index: 2; }
 .chamber--arriving .prize.is-drawn .prize__card { animation: stone-to-card 1.3s cubic-bezier(0.3, 0, 0.1, 1) both; }
 @keyframes stone-to-card {
   0% { filter: brightness(3.4); transform: rotateY(-21deg); }
@@ -115,18 +145,20 @@ button:disabled { opacity: 0.6; cursor: default; }
 .chamber--arriving .welcome__done { animation: surface 0.6s var(--ease-expo) 0.15s both; }
 .chamber--arriving .welcome__seal { animation: seal 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s both; }
 @keyframes seal { from { scale: 0; } }
-.chamber--arriving :is(.welcome__words > *, .prize > :not(.prize__card)) { animation: surface 0.7s var(--ease-expo) 0.6s both; }
-.chamber--arriving .welcome__card { position: relative; z-index: 1; }
+.chamber--arriving :is(.welcome__words, .welcome__more, .prize__share) { animation: surface 0.7s var(--ease-expo) 0.6s both; }
+.chamber--arriving .prize__stage { position: relative; z-index: 1; }
 .nile--done .tablet { animation: flare 0.34s ease-in both; }
 @keyframes flare {
   from { filter: none; }
   to { filter: brightness(3.4); }
 }
 .nile.nile--leaving { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.nile--leaving .tablet { visibility: hidden; }
+.nile--leaving:not(.nile--plain) .tablet { visibility: hidden; }
+.nile--leaving.nile--plain .tablet { opacity: 0; transition: opacity 0.5s ease; }
 .nile--leaving .asking { opacity: 0; transition: opacity 0.4s ease; }
 
 @media (prefers-reduced-motion: reduce) {
+  .first { animation: none; }
   .prize.is-drawn .prize__card { animation: none; transform: none; }
   .chamber * { transition: none !important; }
 }
@@ -264,16 +296,16 @@ button:disabled { opacity: 0.6; cursor: default; }
 .problem { max-width: 60ch; margin-top: 20px; padding: 12px 18px; border-radius: 4px; box-shadow: inset 0 0 0 1px #ff9a78; background: rgba(70, 12, 4, 0.9); color: #ffe3d6; text-shadow: none; }
 
 .nile .actions { gap: 14px 28px; margin-top: clamp(22px, 4.4svh, 44px); }
-.nile .hero-gold { height: auto; min-height: 62px; padding: 10px 2.7rem; font-size: 15px; letter-spacing: 0.16em; line-height: 1.3; text-shadow: none; cursor: pointer; }
-.nile .hero-gold:hover .hero-gold__label { letter-spacing: inherit; }
-.nile .hero-gold__leaf { background-position: 0 0, 0 0, -106px -141px; } /* a clean piece of the leaf, without flecks beside the word */
+:is(.nile, .first) .hero-gold { height: auto; min-height: 62px; padding: 10px 2.7rem; font-size: 15px; letter-spacing: 0.16em; line-height: 1.3; text-shadow: none; cursor: pointer; }
+:is(.nile, .first) .hero-gold:hover .hero-gold__label { letter-spacing: inherit; }
+:is(.nile, .first) .hero-gold__leaf { background-position: 0 0, 0 0, -106px -141px; } /* a clean piece of the leaf, without flecks beside the word */
 .back { gap: 9px; padding-inline: 22px 26px; font-size: 16px; color: #ffe6ae; background: rgba(16, 9, 5, 0.6); }
 .back:disabled { opacity: 0.5; }
 /* fills up while the form waits for one more choice, then it goes on */
 .onward { position: relative; display: inline-flex; }
 .onward__soon { position: absolute; left: 14%; right: 14%; bottom: -11px; height: 4px; border-radius: 2px; background: #ffcf66; box-shadow: 0 0 12px rgba(255, 176, 60, 0.9); transform-origin: left; animation: onward linear both; }
 @keyframes onward { from { transform: scaleX(0); } }
-.nile :is(.hero-gold, .quiet, .back):focus-visible { outline: 2px solid #ffd98a; outline-offset: 4px; }
+:is(.nile, .first) :is(.hero-gold, .quiet, .back, .outline):focus-visible { outline: 2px solid #ffd98a; outline-offset: 4px; }
 .nile .quiet { padding: 0 8px; font-size: 15px; color: #fff0d2; }
 
 /* ---------- the stone ---------- */
@@ -324,10 +356,10 @@ button:disabled { opacity: 0.6; cursor: default; }
 @media (max-width: 480px) {
   .stele__signs { height: 68px; }
   .scene__more { font-size: 1rem; line-height: 1.5; }
-  .nile .hero-gold { padding-inline: 2rem; letter-spacing: 0.1em; }
+  :is(.nile, .first) .hero-gold { padding-inline: 2rem; letter-spacing: 0.1em; }
   .cartouche { padding-inline: 20px; }
   .cartouche__label { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nile *, .nile *::before, .nile *::after { animation: none !important; transition: none !important; }
+  .sky *, .nile *, .nile *::before, .nile *::after { animation: none !important; transition: none !important; }
 }

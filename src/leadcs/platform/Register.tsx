@@ -39,7 +39,9 @@ function openDraft(): Draft {
   }
 }
 
-type Result = { name: string; number: string };
+type Result = { name: string; number: string; /** New to AIESEC, so they have to register there too. */ newbie?: boolean; /** ...and they have gone there. */ joined?: boolean };
+/** Where newbies sign up for AIESEC itself, which they need to take part. */
+const JOIN_AIESEC = 'https://join.aiesec.lk/uom';
 type Failure = { error: string; message: string; fields?: Partial<Record<Field, string>> };
 
 /** Remembered on this device only, so the card can be opened again. */
@@ -54,7 +56,12 @@ function openResult(): Result | null {
 export default function Register() {
   const [result, setResult] = useState(openResult);
   const [stage, setStage] = useState<Stage>(result ? 'card' : 'form');
-  const done = (r: Result | null) => {
+  /** The river stays the same one from the first question to the card. */
+  const [evening, setEvening] = useState(result ? { way: 1, lit: 1 } : { way: 0, lit: 0.06 });
+  const showForm = registration.open || stage !== 'form';
+  /** Newbies are sent to AIESEC's own registration first, and see their card after that. */
+  const owed = Boolean(result?.newbie && !result.joined);
+  const keep = (r: Result | null) => {
     try {
       if (r) localStorage.setItem(DONE, JSON.stringify(r));
       else localStorage.removeItem(DONE);
@@ -62,8 +69,11 @@ export default function Register() {
       /* private browsing: the card is only shown now */
     }
     window.scrollTo(0, 0);
-    setStage(!r ? 'form' : prefersReducedMotion() ? 'card' : 'pour');
     setResult(r);
+  };
+  const done = (r: Result | null) => {
+    keep(r);
+    setStage(!r ? 'form' : prefersReducedMotion() ? 'card' : 'pour');
   };
   useEffect(() => {
     if (stage !== 'pour' && stage !== 'turn') return;
@@ -71,17 +81,19 @@ export default function Register() {
     const timer = setInterval(() => {
       const gone = performance.now() - since;
       if (stage === 'turn') return void (gone >= TURN && setStage('card'));
-      if (gone >= DRAWN_BY || (gone >= POUR && document.querySelector('.prize.is-drawn'))) setStage('turn');
+      if (gone >= DRAWN_BY || (gone >= POUR && (owed || document.querySelector('.prize.is-drawn')))) setStage('turn');
     }, 40);
     return () => clearInterval(timer);
-  }, [stage]);
+  }, [stage, owed]);
   return (
-    <>
-      {stage === 'form' && !registration.open && <Soon />}
-      {(registration.open || stage !== 'form') && stage !== 'card' && <Voyage key="voyage" result={result} leaving={stage === 'turn'} onDone={done} />}
+    <div className={`evening ${stage === 'turn' || stage === 'card' ? 'evening--night' : ''}`}>
+      {showForm && <River {...evening} />}
+      {!showForm && <Soon />}
+      {showForm && stage !== 'card' && <Voyage key="voyage" result={result} leaving={stage === 'turn'} plain={owed} onEvening={setEvening} onDone={done} />}
       {/* there from the pour on, unseen, so the card is drawn by the time it is needed */}
-      {result && stage !== 'form' && <Welcome key="welcome" result={result} stage={stage} onAgain={() => done(null)} />}
-    </>
+      {result && stage !== 'form' && owed && <JoinFirst key="join" stage={stage} onJoined={() => (keep({ ...result, joined: true }), setStage('card'))} />}
+      {result && stage !== 'form' && !owed && <Welcome key="welcome" result={result} stage={stage} onAgain={() => done(null)} />}
+    </div>
   );
 }
 
@@ -115,7 +127,7 @@ const beside = window.matchMedia('(min-width: 1000px)');
 const useBeside = () => useSyncExternalStore((tell) => (beside.addEventListener('change', tell), () => beside.removeEventListener('change', tell)), () => beside.matches);
 
 /** One question at a time over the evening river, and a stone the visitor's name is cut into. */
-function Voyage({ result, leaving, onDone }: { result: Result | null; leaving: boolean; onDone: (r: Result) => void }) {
+function Voyage({ result, leaving, plain, onEvening, onDone }: { result: Result | null; leaving: boolean; /** The stone does not become the card yet, it fades. */ plain: boolean; onEvening: (e: { way: number; lit: number }) => void; onDone: (r: Result) => void }) {
   const [draft, setDraft] = useState(openDraft);
   const { answers: a } = draft;
   const [at, setAt] = useState<StepId>(() => openAt(a, checkAnswers(a).errors, history.state?.step));
@@ -123,9 +135,10 @@ function Voyage({ result, leaving, onDone }: { result: Result | null; leaving: b
   const place = Math.max(0, steps.findIndex((s) => s.id === at));
   const way = place / (steps.length - 1);
   const roomy = useBeside();
+  const lit = result ? 1 : 0.06 + way * 0.44;
+  useLayoutEffect(() => onEvening({ way, lit }), [way, lit, onEvening]);
   return (
-    <Chamber title="Register" className={`nile ${result ? 'nile--done' : ''} ${leaving ? 'nile--leaving' : ''}`}>
-      <River way={way} lit={result ? 1 : 0.06 + way * 0.44} />
+    <Chamber title="Register" className={`nile ${result ? 'nile--done' : ''} ${leaving ? 'nile--leaving' : ''} ${plain ? 'nile--plain' : ''}`}>
       <div className="embark">
         <main id="main" className="asking">
           {result ? (
@@ -279,7 +292,7 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
         sessionStorage.removeItem(DRAFT);
         // whoever registers next on this device starts at the first question
         history.replaceState(null, '');
-        return onDone({ name: value.name, number: data.number });
+        return onDone({ name: value.name, number: data.number, newbie: value.newbie === 'Yes' });
       }
       if (data?.fields) correct(data.fields);
       else
@@ -571,7 +584,33 @@ function Privacy() {
   );
 }
 
-/** The card's page. In the turn the card sets out from where the stone stood, and the wall comes up in place of the river. */
+/** The card's page. In the turn the card sets out from where the stone stood, and night has fallen over the river. */
+/** For newbies, before their card: they can only take part once they have registered for AIESEC too. */
+function JoinFirst({ stage, onJoined }: { stage: Stage; onJoined: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const waiting = stage === 'pour';
+  useEffect(() => {
+    if (!waiting) heading.current?.focus({ preventScroll: true });
+  }, [waiting]);
+  return (
+    <Chamber title={waiting ? 'Register' : 'One more step'} className={`chamber ${waiting ? 'chamber--waiting' : stage === 'turn' ? 'chamber--arriving' : ''}`} hidden={waiting}>
+      <main id={waiting ? undefined : 'main'} className="chamber__main">
+        <div className="first">
+          <p className="first__done"><span aria-hidden="true" className="welcome__seal"><Check size={22} strokeWidth={3.4} /></span>You are registered for LEAD CS 13.0</p>
+          <h1 ref={heading} tabIndex={-1} className="title">Have you registered <Gold>for AIESEC?</Gold></h1>
+          <p className="first__why">One more step, because you are new: you <b>must also be registered for AIESEC</b> to take part in LEAD CS 13.0. If you already are, you do not have to do it again.</p>
+          {/* the page changes a moment later, so that the link is still there to be followed */}
+          <div className="first__answers">
+            <a className="hero-gold" href={JOIN_AIESEC} target="_blank" rel="noreferrer" onClick={() => setTimeout(onJoined, 600)}><GoldLeaf>No, register now</GoldLeaf></a>
+            <button type="button" className="outline" onClick={onJoined}>Yes, I already have</button>
+          </div>
+          <p className="hint">Registering for AIESEC opens in a new tab. Come back here afterwards for your delegate card.</p>
+        </div>
+      </main>
+    </Chamber>
+  );
+}
+
 function Welcome({ result, stage, onAgain }: { result: Result; stage: Stage; onAgain: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const waiting = stage === 'pour';
@@ -600,17 +639,18 @@ function Welcome({ result, stage, onAgain }: { result: Result; stage: Stage; onA
           <div className="welcome__done">
             <span aria-hidden="true" className="welcome__seal"><Check size={34} strokeWidth={3.2} /></span>
             <h1 ref={heading} tabIndex={-1} className="title">You are <Gold>registered!</Gold></h1>
-            <p>{result.name}, your journey to LEAD CS 13.0 has begun.</p>
           </div>
-          <div className="welcome__card"><DelegateCard name={result.name} /></div>
+          <DelegateCard name={result.name} />
           <div className="welcome__words">
-            <p>Your registration code is <b>{result.number}</b>. Share your card and let everyone know you are coming.</p>
-            <p className="hint">Next, we will tell you when payments open. Your place is confirmed once your payment has been verified.</p>
+            <p>Next, we will tell you when payments open. Your place is confirmed once your payment has been verified.</p>
+          </div>
+          <div className="welcome__more">
             <div className="actions">
-              <a className="gold" href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Invite Your Friends</a>
+              <a className="outline" href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Invite Your Friends</a>
               <a className="outline" href="/">Back to the kingdom</a>
             </div>
-            <button type="button" className="quiet welcome__again" onClick={onAgain}>Register someone else on this device</button>
+            {result.newbie && <a className="quiet" href={JOIN_AIESEC} target="_blank" rel="noreferrer">Not finished registering for AIESEC? Open it again</a>}
+            <button type="button" className="quiet" onClick={onAgain}>Register someone else on this device</button>
           </div>
         </div>
       </main>
