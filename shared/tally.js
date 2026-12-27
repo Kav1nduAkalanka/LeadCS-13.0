@@ -98,6 +98,31 @@ export const QUESTIONS = {
     '9': '8ce208df-5aa3-4d3f-9be6-17f3b3e834e5',
     '10': 'e437d790-8718-4344-8556-765d92e37c5d',
   } },
+  // Considering that the delegate fee covers [...], would you be comfortable paying above LKR 5,000?
+  fee: { question: '15ba5d94-3408-4c97-b058-98780542719f', options: {
+    'Yes, up to LKR 6,000': 'c753f761-4c57-4462-80aa-a7a23e63d088',
+    'Yes, up to LKR 7,000': '344e1c96-9ea2-4926-bd60-b3f255535a31',
+    'Yes, even above LKR 7,000': '96de1b06-4897-4a80-8b09-7c8b0cb5ce43',
+    'Maybe, depending on the final fee': '36a712df-fb8d-46ef-9424-0e428fa728c2',
+    'No, my maximum budget is LKR 5,000': '7327c4c3-e60e-44ea-a700-d2945f55f95b',
+  } },
+  // Which venue areas can you travel to? (any number of them)
+  areas: { question: 'fdf153fd-2153-4f25-8648-e197acac5e29', options: {
+    'Around Colombo': '6463f0ff-0497-4f0d-afa0-4ea8910b92b5',
+    'Around Negombo': 'aa881d5c-738e-4671-bc7e-430ec2bf6558',
+    'Around Kalutara': 'a886314b-2be0-49c7-9c7f-20b389ae3951',
+    'Down South': 'd805963c-3b79-4bbb-b8f6-644c584ff840',
+    'Anywhere, if transport is arranged': 'f23d101e-7bae-4b34-b8f5-4f59a1fae7bf',
+  } },
+  // What could stop you from coming?
+  obstacle: { question: 'b1fe2caf-5dd2-418e-88f0-da5676f9df1b', options: {
+    'The delegate fee': 'af5c89dc-763d-4e51-b538-5f84f78dc376',
+    "Parents' permission": '217acd4f-bb7d-4178-aa6a-1be7952021a4',
+    'Exams or time constraints': 'c44549c3-2af0-4723-aac4-c63ba002c01d',
+    'Transport difficulties': '25c78087-2b4c-42da-af4b-c0a31ee769ed',
+    'I need more information': '8f5bbfc1-f07b-435b-9470-d2d6165c48da',
+    "Nothing, I'm in!": '4cac2001-01b0-430e-9eb6-5b5659e7a547',
+  } },
   // What are your expectations from this conference?
   expectations: { question: '144820bb-0829-4d33-aada-066216deb38d' },
   // Do you have anything to be clarified?

@@ -17,6 +17,9 @@ export const STEPS = /** @type {const} */ ([
   { id: 'back', fields: ['boFunctions', 'boRole'] },
   { id: 'merch', fields: ['merch'] },
   { id: 'excitement', fields: ['excitement'] },
+  { id: 'fee', fields: ['fee'] },
+  { id: 'areas', fields: ['areas'] },
+  { id: 'obstacle', fields: ['obstacle'] },
   { id: 'expectations', fields: ['expectations'] },
   { id: 'clarify', fields: ['clarify'] },
 ]);

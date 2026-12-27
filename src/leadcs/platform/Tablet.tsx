@@ -3,11 +3,11 @@ import { isFinePointer, prefersReducedMotion } from '../lib/motion';
 import { TABLET, carve, type Stone } from './carve';
 
 /** The eye of Horus first, the ankh (life) last. */
-const SIGNS = [...'𓂀𓄿𓈖𓃭𓉐𓅓𓇋𓆑𓅱𓎡𓋴𓏏𓋹'];
+const SIGNS = [...'𓂀𓄿𓈖𓃭𓉐𓅓𓇋𓆑𓅱𓎡𓋴𓏏𓊪𓂋𓆣𓋹'];
 
 /** Two columns of signs, one for every question. Cut in the black stone, and burning gold once it has been answered. */
 const Signs = ({ lit, of }: { lit: number; of: number }) => (
-  <svg viewBox="0 0 840 1400" className="tablet__signs" aria-hidden="true">
+  <svg viewBox="0 0 840 1400" className="tablet__signs" aria-hidden="true" style={{ fontSize: Math.min(62, (0.86 * 880) / (of - 1)) }}>
     <defs>
       <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#fff6cc" />

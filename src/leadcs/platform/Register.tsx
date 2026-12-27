@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from 'react';
-import { BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FRONT_OFFICE, GENDERS, MERCH_PACK, NEWBIE, ROLES, UNIVERSITIES, YEARS, checkAnswers, type Answers, type Field, type Option } from '../../../shared/form.js';
+import { AREAS, BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FEE, FRONT_OFFICE, GENDERS, MERCH_PACK, NEWBIE, OBSTACLES, ROLES, UNIVERSITIES, YEARS, checkAnswers, type Answers, type Field, type Option } from '../../../shared/form.js';
 import { isFinePointer, prefersReducedMotion } from '../lib/motion';
 import { LINTEL, TABLET } from './carve';
 import DelegateCard from './DelegateCard';
@@ -268,7 +268,7 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
       <Note id={field} error={errors[field]} hint={hint} />
     </div>
   );
-  type Single = 'gender' | 'university' | 'year' | 'faculty' | 'newbie' | 'foFunction' | 'foRole' | 'boRole' | 'merch' | 'excitement';
+  type Single = 'gender' | 'university' | 'year' | 'faculty' | 'newbie' | 'foFunction' | 'foRole' | 'boRole' | 'merch' | 'excitement' | 'fee' | 'obstacle';
   /** `alone`: the only question of its step, so the heading names it and one tap moves on. */
   const radio = (field: Single, o: Option, alone: boolean) => (
     <input
@@ -289,6 +289,29 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
     <Group field={field} legend={legend} error={errors[field]}>
       <div className={`cartouches ${look}`}>
         {options.map((o) => <Cartouche key={o.value} label={o.label}>{radio(field, o, !legend)}</Cartouche>)}
+      </div>
+    </Group>
+  );
+
+  /** Any number of answers. */
+  const several = (field: 'boFunctions' | 'areas', options: Option[], { legend, look = '' }: { legend?: string; look?: string } = {}) => (
+    <Group field={field} legend={legend} error={errors[field]}>
+      <div className={`cartouches ${look}`}>
+        {options.map((o) => (
+          <Cartouche key={o.value} label={o.label}>
+            <input
+              type="checkbox"
+              name={field}
+              value={o.value}
+              checked={a[field].includes(o.value)}
+              onChange={(e) => {
+                const others = a[field].filter((v) => v !== o.value);
+                set(field, e.target.checked ? [...others, o.value] : others);
+              }}
+              aria-invalid={Boolean(errors[field])}
+            />
+          </Cartouche>
+        ))}
       </div>
     </Group>
   );
@@ -348,23 +371,7 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
       more: 'Optional. If you have none, simply continue.',
       answer: (
         <>
-          <Group field="boFunctions" legend="Back office function, any that apply" error={errors.boFunctions}>
-            <div className="cartouches cartouches--three">
-              {BACK_OFFICE.map((o) => (
-                <Cartouche key={o.value} label={o.label}>
-                  <input
-                    type="checkbox"
-                    name="boFunctions"
-                    checked={a.boFunctions.includes(o.value)}
-                    onChange={(e) => {
-                      const others = a.boFunctions.filter((v) => v !== o.value);
-                      set('boFunctions', e.target.checked ? [...others, o.value] : others);
-                    }}
-                  />
-                </Cartouche>
-              ))}
-            </div>
-          </Group>
+          {several('boFunctions', BACK_OFFICE, { legend: 'Back office function, any that apply', look: 'cartouches--three' })}
           {single('boRole', ROLES, { legend: 'Back office role', look: 'cartouches--four' })}
         </>
       ),
@@ -387,6 +394,19 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
         </Group>
       ),
     }),
+    fee: () => ({
+      long: true,
+      asked: <>Would you be comfortable <Gold>paying above LKR 5,000?</Gold></>,
+      more: 'The delegate fee covers two days of accommodation, meals and leadership sessions. The final fee will be announced soon.',
+      answer: single('fee', FEE, { look: 'cartouches--long' }),
+    }),
+    areas: () => ({
+      long: true,
+      asked: <>Which venue areas <Gold>can you travel to?</Gold></>,
+      more: 'Choose every one that works for you.',
+      answer: several('areas', AREAS, { look: 'cartouches--long' }),
+    }),
+    obstacle: () => ({ long: true, asked: <>What could <Gold>stop you from coming?</Gold></>, answer: single('obstacle', OBSTACLES, { look: 'cartouches--long' }) }),
     expectations: () => ({
       asked: <>What are your <Gold>expectations?</Gold></>,
       answer: long('expectations', 'What are your expectations from this conference?'),

@@ -1,10 +1,11 @@
 // @ts-check
 /** The form's rules, the server's checks and what is sent to Tally, with a pretend Tally. Run: npm test */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { after, before, beforeEach, test } from 'node:test';
 import { POST } from '../api/register.js';
-import { BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FRONT_OFFICE, GENDERS, MERCH_PACK, NEWBIE, ROLES, UNIVERSITIES, YEARS, checkAnswers, normalizePhone } from '../shared/form.js';
+import { AREAS, BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FEE, FRONT_OFFICE, GENDERS, MERCH_PACK, NEWBIE, OBSTACLES, ROLES, UNIVERSITIES, YEARS, checkAnswers, normalizePhone } from '../shared/form.js';
 import { QUESTIONS } from '../shared/tally.js';
 import { STEPS, openAt, stepsFor } from '../src/leadcs/platform/steps.js';
 
@@ -43,6 +44,9 @@ const RECORDED = {
   'a9770252-b5f6-45b2-8cf4-1c7cde70a3fe': ['6d30859f-b647-4fb4-8fbb-5d67a1129555'],
   '634f0eab-9d22-4f9a-97a6-08c85ad92bd8': ['7333f1d1-0aec-4df9-b679-4869d9a95069'],
   'e7950181-a445-45a2-8637-28cffc01e826': ['e437d790-8718-4344-8556-765d92e37c5d'],
+  '15ba5d94-3408-4c97-b058-98780542719f': ['344e1c96-9ea2-4926-bd60-b3f255535a31'],
+  'fdf153fd-2153-4f25-8648-e197acac5e29': ['6463f0ff-0497-4f0d-afa0-4ea8910b92b5', 'd805963c-3b79-4bbb-b8f6-644c584ff840'],
+  'b1fe2caf-5dd2-418e-88f0-da5676f9df1b': ['4cac2001-01b0-430e-9eb6-5b5659e7a547'],
   '144820bb-0829-4d33-aada-066216deb38d': 'To meet people',
   '8cb9b04a-a4e0-4b63-8c73-56f284dc30a6': 'No',
 };
@@ -50,7 +54,7 @@ const RECORDED = {
 let n = 0;
 const answers = (over = {}) => ({
   name: 'Test Person', gender: 'Female', phone: `077${1000000 + ++n}`, email: `p${n}@example.com`, university: 'SLTC', year: 'Year 1', faculty: 'IT', newbie: 'Yes',
-  merch: 'Yes', excitement: '0', expectations: 'To learn', clarify: 'No', ...over,
+  merch: 'Yes', excitement: '0', fee: 'Maybe, depending on the final fee', areas: ['Around Colombo'], obstacle: 'The delegate fee', expectations: 'To learn', clarify: 'No', ...over,
 });
 const send = async (/** @type {any} */ body, origin = 'https://lead.test') => {
   const res = await POST(new Request('https://lead.test/api/register', { method: 'POST', headers: { host: 'lead.test', origin }, body: typeof body === 'string' ? body : JSON.stringify(body) }));
@@ -66,7 +70,7 @@ test('phone numbers end up in one form', () => {
 const role = { newbie: 'No', foFunction: 'iGV', foRole: 'Member', boFunctions: ['TM', 'BD'], boRole: '' };
 
 test('required, optional and conditional answers', () => {
-  assert.deepEqual(Object.keys(checkAnswers({}).errors).sort(), ['clarify', 'email', 'excitement', 'expectations', 'faculty', 'gender', 'merch', 'name', 'newbie', 'phone', 'university', 'year']);
+  assert.deepEqual(Object.keys(checkAnswers({}).errors).sort(), ['areas', 'clarify', 'email', 'excitement', 'expectations', 'faculty', 'fee', 'gender', 'merch', 'name', 'newbie', 'obstacle', 'phone', 'university', 'year']);
   assert.deepEqual(checkAnswers(answers()).errors, {});
   // only those who are not newbies are asked for their role, and the back office is optional
   assert.deepEqual(Object.keys(checkAnswers(answers({ newbie: 'No' })).errors), ['foFunction', 'foRole']);
@@ -77,17 +81,20 @@ test('required, optional and conditional answers', () => {
 
 test('every question and option has its place in Tally', () => {
   assert.deepEqual(Object.keys(QUESTIONS).sort(), Object.keys(EMPTY).sort());
-  const choices = { gender: GENDERS, university: UNIVERSITIES, year: YEARS, faculty: FACULTIES, newbie: NEWBIE, foFunction: FRONT_OFFICE, foRole: ROLES, boFunctions: BACK_OFFICE, boRole: ROLES, merch: MERCH_PACK, excitement: EXCITEMENT };
+  const choices = { gender: GENDERS, university: UNIVERSITIES, year: YEARS, faculty: FACULTIES, newbie: NEWBIE, foFunction: FRONT_OFFICE, foRole: ROLES, boFunctions: BACK_OFFICE, boRole: ROLES, merch: MERCH_PACK, excitement: EXCITEMENT, fee: FEE, areas: AREAS, obstacle: OBSTACLES };
   for (const [field, { options }] of Object.entries(QUESTIONS)) assert.deepEqual(Object.keys(options ?? {}).sort(), (/** @type {any} */ (choices)[field] ?? []).map((/** @type {any} */ o) => o.value).sort(), field);
 });
 
 test('the page asks every question once, and newbies skip their role', () => {
   assert.deepEqual(STEPS.flatMap((s) => [...s.fields]).sort(), Object.keys(EMPTY).sort());
   const ids = (/** @type {any} */ a) => stepsFor(a).map((s) => s.id);
-  assert.equal(ids(EMPTY).length, 13);
-  assert.equal(ids(answers({ newbie: 'No' })).length, 13);
+  assert.equal(ids(EMPTY).length, 16);
+  assert.equal(ids(answers({ newbie: 'No' })).length, 16);
+  // the stone has a sign for each of them (Tablet.tsx)
+  const signs = readFileSync(new URL('../src/leadcs/platform/Tablet.tsx', import.meta.url), 'utf8').match(/SIGNS = \[\.\.\.'(.+)'\]/u)?.[1] ?? '';
+  assert.ok([...signs].length >= STEPS.length);
   assert.ok(!ids(answers()).some((id) => id === 'front' || id === 'back'));
-  assert.equal(ids(answers()).length, 11);
+  assert.equal(ids(answers()).length, 14);
 });
 
 test('a reload opens the step it was left at, never past an open question', () => {
@@ -102,7 +109,7 @@ test('a reload opens the step it was left at, never past an open question', () =
 
 test('sends exactly what the Tally page sends', async () => {
   const submission = '11111111-2222-3333-4444-555555555555';
-  const a = { name: 'Test Person', phone: '077 123 4567', email: 'Test@example.com', gender: 'Male', university: 'University of Moratuwa', year: 'Year 1', faculty: 'IT', newbie: 'No', foFunction: 'iGV', foRole: 'Member', boFunctions: ['TM', 'PR and IM'], boRole: 'Specialist', merch: 'Yes', excitement: '10', expectations: 'To meet people', clarify: 'No' };
+  const a = { name: 'Test Person', phone: '077 123 4567', email: 'Test@example.com', gender: 'Male', university: 'University of Moratuwa', year: 'Year 1', faculty: 'IT', newbie: 'No', foFunction: 'iGV', foRole: 'Member', boFunctions: ['TM', 'PR and IM'], boRole: 'Specialist', merch: 'Yes', excitement: '10', fee: 'Yes, up to LKR 7,000', areas: ['Down South', 'Around Colombo'], obstacle: "Nothing, I'm in!", expectations: 'To meet people', clarify: 'No' };
   assert.deepEqual(await send({ answers: a, submission }), { status: 200, number: 'CS13-aB3dE6' });
   const { respondentUuid, ...rest } = sent[0];
   assert.match(respondentUuid, /^[0-9a-f-]{36}$/);
@@ -112,7 +119,7 @@ test('sends exactly what the Tally page sends', async () => {
 
 test('newbies are not asked for a role, and none is sent', async () => {
   await send({ answers: answers({ ...role, newbie: 'Yes' }) });
-  assert.equal(Object.keys(sent[0].responses).length, 12);
+  assert.equal(Object.keys(sent[0].responses).length, 15);
 });
 
 test('the server checks everything again', async () => {
