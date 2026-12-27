@@ -4,7 +4,7 @@ import { PAGES } from '../data';
 import { prefersReducedMotion } from '../lib/motion';
 
 export const STATEMENT =
-  'LeadCS is the leadership conference of AIESEC in CS: two days where a new generation discovers that leadership is not about occupying a throne. It is about earning trust, taking responsibility, and rising together.';
+  'LeadCS is the two-day leadership conference of AIESEC in CS. You will learn to earn trust, take responsibility and rise together, because nobody here wears the crown alone.';
 
 /** Said right after the statement on the river; the plain version of the page has no room for it on one screen. */
 export const WELCOME = 'Open to AIESEC in CS members and undergraduates of UoM, KDU, Horizon and SLTC.';

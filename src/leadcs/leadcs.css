@@ -268,6 +268,10 @@ html.is-autoplay {
   /* the dawn at the end of the corridor, which turns out to be mist on the river */
   --dawn-mist: radial-gradient(85% 95% at 52% 44%, #ffe3b0, #f3ab5c 24%, #a65640 56%, #3b2233);
 }
+/* how much of 100svh the browser's own bars cover: see lib/seen.ts */
+:root {
+  --under: max(0px, 100svh - var(--seen, 100svh));
+}
 .prologue {
   /* The pinned prologue: night and story lines, sandstorm, then "presents" (which dissolves on its own). */
   height: 540vh;
@@ -393,7 +397,7 @@ html.is-autoplay {
 .skip--corner {
   position: absolute;
   right: clamp(8px, 3vw, 48px);
-  bottom: calc(100lvh - 100svh + max(3svh, 18px));
+  bottom: calc(100lvh - 100svh + var(--under) + max(3svh, 18px));
 }
 /* ---------- Hero buttons ----------
    Register: real gold leaf (ambientCG Metal048C, CC0, warmed) set in a polished gold rim, like a cartouche ring:

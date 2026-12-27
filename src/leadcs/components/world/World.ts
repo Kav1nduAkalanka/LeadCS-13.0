@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { isCovered } from '../../lib/motion';
 import { emit, on } from '../../lib/sceneBus';
+import { FIRST_PART } from '../../lib/visit';
 import { Film } from './film';
 import './shaders';
 import { Kit, UNMIRRORED, alike, clamp01, compact, type Steps } from './kit';
@@ -310,7 +311,9 @@ class World {
     while (this.queue.length) {
       // what the visitor is looking at comes first, if they were quicker than us
       const here = (name: string) => Number(this.members.get(name)?.part.locate(window.innerHeight).on ?? false);
-      this.queue.sort((a, b) => here(b.name) - here(a.name) || a.order - b.order);
+      // then the place a returning visitor goes back to
+      const back = (name: string) => Number(name === FIRST_PART);
+      this.queue.sort((a, b) => here(b.name) - here(a.name) || back(b.name) - back(a.name) || a.order - b.order);
       await this.queue.shift()!.go();
     }
     this.building = false;

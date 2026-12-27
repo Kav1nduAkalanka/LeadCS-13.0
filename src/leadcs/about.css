@@ -44,7 +44,7 @@
 .throne__title {
   position: absolute;
   inset: auto 0 0;
-  padding: 0 clamp(20px, 5vw, 96px) clamp(56px, 13svh, 130px);
+  padding: 0 clamp(20px, 5vw, 96px) calc(var(--under) + clamp(56px, 13svh, 130px));
 }
 .throne__title h1 {
   font-family: var(--font-monument);
@@ -164,7 +164,7 @@
   position: absolute;
   left: clamp(20px, 5vw, 96px);
   right: clamp(20px, 5vw, 96px);
-  bottom: clamp(74px, 12svh, 120px);
+  bottom: calc(var(--under) + clamp(74px, 12svh, 120px));
   z-index: 1;
   max-width: 68rem;
   opacity: 0;
@@ -194,7 +194,7 @@
 .days__note {
   position: absolute;
   left: clamp(20px, 5vw, 96px);
-  bottom: clamp(24px, 4svh, 40px);
+  bottom: calc(var(--under) + clamp(24px, 4svh, 40px));
   z-index: 2;
   font-size: 0.95rem;
   color: #dcc59a;

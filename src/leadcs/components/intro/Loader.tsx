@@ -5,13 +5,13 @@ import { INTRO, SITE } from '../../data';
 import { GoldFace } from '../GoldButton';
 import { PARTS, canRun3D } from '../world/can';
 import { playMusic, soundWanted } from '../../lib/audio';
-import { fromInside } from '../../lib/visit';
+import { FIRST_PART, fromInside } from '../../lib/visit';
 import { getLenis, prefersReducedMotion } from '../../lib/motion';
 import { emit, on, sceneReady } from '../../lib/sceneBus';
 
 /** A phone opens the gate as soon as the gate itself is there, a computer waits for the river too. The rest is built while the visitor walks (see joinWorld). */
 const phone = window.matchMedia('(pointer: coarse)').matches;
-const NEEDED = Object.entries(PARTS).filter(([name]) => name === 'river' && (!phone || fromInside));
+const NEEDED = Object.entries(PARTS).filter(([name]) => name === FIRST_PART && (!phone || fromInside));
 const WORTH = NEEDED.reduce((sum, [, worth]) => sum + worth, 0);
 /** If nothing new has arrived for this long, open the gate with what there is. */
 const STALLED_MS = 12000;
@@ -169,7 +169,7 @@ export default function Loader() {
       if (boot) boot.dataset.open = '';
       emit('calm');
       if (fromInside) {
-        // straight to the river, behind the loading screen
+        // straight to the river, or back to where they were, behind the loading screen
         document.documentElement.classList.remove('is-locked');
         getLenis()?.start();
         flushSync(() => setGone(true));

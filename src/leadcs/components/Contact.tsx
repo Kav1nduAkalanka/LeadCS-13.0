@@ -11,8 +11,18 @@ import { setRiver } from '../lib/riverSound';
 import { canRun3D, clamp01, joinWorld } from './world/can';
 import type { NightScene } from './night/NightScene';
 
+/** From here on the lantern is lit, also for those who scroll on without pressing "Light it". */
+const LIT_BY = 0.34;
+/** For how many screens of scrolling the blank lantern waits for the visitor. */
+const WAITS = 1.35;
+
 /** 0 = the river is dark, 1 = the sky is full of lanterns. */
-export const risen = (r: DOMRect, vh: number) => (prefersReducedMotion() ? 1 : Math.min(1, Math.max(0, (vh * 0.1 - r.top) / (r.height - vh))));
+export const risen = (r: DOMRect, vh: number) => {
+  if (prefersReducedMotion()) return 1;
+  const gone = vh * 0.1 - r.top;
+  const wait = vh * WAITS;
+  return clamp01(gone < wait ? (gone / wait) * LIT_BY : LIT_BY + ((gone - wait) / (r.height - vh - wait)) * (1 - LIT_BY));
+};
 
 /** The visitor has pressed "Light it". */
 let struck = false;
@@ -26,7 +36,6 @@ export const tellNight = (night: NightScene, r: DOMRect, vh: number) => {
   // behind the contacts the sky is quiet; the lanterns come back with the last screen
   night.called = struck && night.present > 0.35;
 };
-const LIT_BY = 0.34;
 
 const isSet = (href: string) => href !== '' && href !== '#';
 
