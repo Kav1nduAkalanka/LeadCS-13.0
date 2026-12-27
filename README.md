@@ -28,6 +28,7 @@ Outputs static assets to `dist/` (ready for Vercel, Netlify or Cloudflare Pages)
 
 `/register` is the site's own page, but the registrations go to the OC's Tally form (tally.so/r/YjGEo0). Everything set up in Tally, such as its Google Sheet or emails, keeps working. There is nothing to configure.
 
+- **Open or close registration:** change one word in `shared/registration.js` (`open: true` or `open: false`) and commit it to `main`. While it is closed, the large buttons and the form say that it opens soon and the server takes no registrations.
 - The questions and their rules are in `shared/form.js`. Which Tally question and option each answer belongs to is in `shared/tally.js`.
 - If a question or option is added, removed or replaced in Tally, change both files. Changing only the wording in Tally is fine.
 - Tally has no official way to submit from another site. `api/register.js` sends what Tally's own page sends, so register once as a test before every big announcement.

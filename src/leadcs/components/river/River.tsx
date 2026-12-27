@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, Play } from 'lucide-react';
-import { AGENDA, HIGHLIGHTS, PAGES, SITE } from '../../data';
+import { AGENDA, HIGHLIGHTS, PAGES, SITE, REGISTER } from '../../data';
 import { setInside } from '../../lib/darkness';
 import { setAway } from '../../lib/motion';
 import { FACTS, STATEMENT, WELCOME } from '../About';
@@ -134,7 +134,7 @@ export default function River({ onFail }: { onFail: () => void }) {
               <p className="opening__dates">13&ndash;14 February 2027</p>
               <p className="sr-only">The two-day leadership conference of {SITE.org}.</p>
               <div className="opening__action">
-                <GoldButton href={SITE.registerUrl} data-at={AT_MAP}>Register now</GoldButton>
+                <GoldButton href={SITE.registerUrl} data-at={AT_MAP} data-long={REGISTER.wide}>{REGISTER.long}</GoldButton>
               </div>
               <p className="opening__cue">
                 Scroll to set sail

@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { after, before, beforeEach, test } from 'node:test';
 import { POST } from '../api/register.js';
 import { AREAS, BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FEE, FRONT_OFFICE, GENDERS, MERCH_PACK, NEWBIE, OBSTACLES, ROLES, UNIVERSITIES, YEARS, checkAnswers, normalizePhone } from '../shared/form.js';
+import { registration } from '../shared/registration.js';
 import { QUESTIONS } from '../shared/tally.js';
 import { STEPS, openAt, stepsFor } from '../src/leadcs/platform/steps.js';
 
@@ -27,6 +28,7 @@ after(() => tally.close());
 beforeEach(() => {
   sent = [];
   broken = false;
+  registration.open = true;
 });
 
 const RECORDED = {
@@ -134,4 +136,10 @@ test('the server checks everything again', async () => {
 test('when Tally cannot be reached, the visitor is told and nothing pretends to have worked', async () => {
   broken = true;
   assert.equal((await send({ answers: answers() })).status, 502);
+});
+
+test('while registration is switched off, nothing is taken', async () => {
+  registration.open = false;
+  const r = await send({ answers: answers() });
+  assert.deepEqual([r.status, r.error, sent.length], [403, 'CLOSED', 0]);
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import { NAV, PAGES, SITE } from '../data';
+import { NAV, PAGES, SITE, REGISTER } from '../data';
 import { isMusicOn, pauseMusic, welcomeMusic } from '../lib/audio';
 import { scrollToTarget } from '../lib/motion';
 import { fromInside } from '../lib/visit';
@@ -258,7 +258,7 @@ export default function Navbar({ currentPage = 'home', children }: { currentPage
                     {/* the first screen of the home page has none in the header */}
                     <li className="px-2 pb-2 pt-3 sm:hidden">
                       <a href={SITE.registerUrl} className="hero-gold hero-gold--small nav-join nav-join--card">
-                        <GoldFace>Register now</GoldFace>
+                        <GoldFace>{REGISTER.long}</GoldFace>
                       </a>
                     </li>
                   </ul>

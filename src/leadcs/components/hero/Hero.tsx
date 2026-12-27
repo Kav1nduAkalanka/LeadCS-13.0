@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import About from '../About';
 import { StatueStage } from '../stage/StatueStage';
 import { guard } from '../stage/Stage';
-import { INTRO, PAGES, SITE } from '../../data';
+import { INTRO, PAGES, SITE, REGISTER } from '../../data';
 import { prefersReducedMotion } from '../../lib/motion';
 import { sceneReady } from '../../lib/sceneBus';
 import GoldButton from '../GoldButton';
@@ -87,7 +87,7 @@ export default function Hero() {
             The two-day leadership conference of {SITE.org}, <span>{SITE.dates}</span>
           </p>
           <div className="hero-actions pointer-events-auto">
-            <GoldButton href={SITE.registerUrl}>Register now</GoldButton>
+            <GoldButton href={SITE.registerUrl} data-long={REGISTER.wide}>{REGISTER.long}</GoldButton>
             {/* Merch: obsidian set in the same gold rim, gold lettering */}
             <a
               href={PAGES.merch}
