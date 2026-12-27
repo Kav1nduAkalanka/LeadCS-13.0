@@ -3,6 +3,8 @@
    Replace the [INSERT_...] placeholders with your real assets/links.
    ========================================================================== */
 
+import { registration } from '../../shared/registration.js';
+
 export const SITE = {
   name: 'LeadCS',
   edition: '13.0',
@@ -55,6 +57,9 @@ export const SITE = {
     { label: 'TikTok', href: '#' },
   ],
 };
+
+/** What the large Register buttons say. The one in the menu is only there while registration is open. Registration is opened and closed in shared/registration.js. */
+export const REGISTER = registration.open ? { long: 'Register now', wide: undefined } : { long: 'Registration opens soon', wide: '' };
 
 /** false: the merch page only shows shadows and says that it is coming soon. true: the pieces, sizes, prices and the bag. */
 export const MERCH_ANNOUNCED: boolean = false;

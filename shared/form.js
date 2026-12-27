@@ -18,10 +18,14 @@ export const ROLES = same(['Manager', 'Specialist', 'Team Leader', 'Member']);
 export const MERCH_PACK = same(['Yes', 'No', "Haven't decided yet"]);
 export const EXCITEMENT = same(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
 
+export const FEE = same(['Yes, up to LKR 6,000', 'Yes, up to LKR 7,000', 'Yes, even above LKR 7,000', 'Maybe, depending on the final fee', 'No, my maximum budget is LKR 5,000']);
+export const AREAS = same(['Around Colombo', 'Around Negombo', 'Around Kalutara', 'Down South', 'Anywhere, if transport is arranged']);
+export const OBSTACLES = same(['The delegate fee', "Parents' permission", 'Exams or time constraints', 'Transport difficulties', 'I need more information', "Nothing, I'm in!"]);
+
 export const EMPTY = {
   name: '', gender: '', phone: '', email: '', university: '', year: '', faculty: '', newbie: '',
   foFunction: '', foRole: '', boFunctions: /** @type {string[]} */ ([]), boRole: '',
-  merch: '', excitement: '', expectations: '', clarify: '',
+  merch: '', excitement: '', fee: '', areas: /** @type {string[]} */ ([]), obstacle: '', expectations: '', clarify: '',
 };
 /** @typedef {typeof EMPTY} Answers */
 /** @typedef {keyof Answers} Field */
@@ -30,7 +34,7 @@ export const EMPTY = {
 export const SECTIONS = /** @type {{ title: string, fields: Field[], skip?: (a: Answers) => boolean }[]} */ ([
   { title: 'Your details', fields: ['name', 'gender', 'phone', 'email', 'university', 'year', 'faculty', 'newbie'] },
   { title: 'Your role', fields: ['foFunction', 'foRole', 'boFunctions', 'boRole'], skip: (a) => a.newbie === 'Yes' },
-  { title: 'Your expectations', fields: ['merch', 'excitement', 'expectations', 'clarify'] },
+  { title: 'Your expectations', fields: ['merch', 'excitement', 'fee', 'areas', 'obstacle', 'expectations', 'clarify'] },
 ]);
 
 /** Tidy spacing, drop control characters. Joiners stay: Sinhala needs them. @param {unknown} v */
@@ -89,6 +93,9 @@ export function checkAnswers(input) {
     newbie: one(a.newbie),
     merch: one(a.merch),
     excitement: one(a.excitement),
+    fee: one(a.fee),
+    areas: list(a.areas, AREAS),
+    obstacle: one(a.obstacle),
     expectations: long(a.expectations),
     clarify: long(a.clarify),
   };
@@ -112,6 +119,9 @@ export function checkAnswers(input) {
   if (!among(NEWBIE, value.newbie)) errors.newbie = 'Please choose one.';
   if (!among(MERCH_PACK, value.merch)) errors.merch = 'Please choose one.';
   if (!among(EXCITEMENT, value.excitement)) errors.excitement = 'Please choose a number.';
+  if (!among(FEE, value.fee)) errors.fee = 'Please choose one.';
+  if (!value.areas.length) errors.areas = 'Please choose at least one area.';
+  if (!among(OBSTACLES, value.obstacle)) errors.obstacle = 'Please choose one.';
   if (!value.expectations) errors.expectations = 'Please tell us what you expect.';
   else if (value.expectations.length > 1000) errors.expectations = 'Please keep this under 1,000 characters.';
   if (!value.clarify) errors.clarify = 'Please write your question, or "No".';

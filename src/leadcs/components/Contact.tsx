@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { NAV, PAGES, SITE } from '../data';
+import { NAV, PAGES, SITE, REGISTER } from '../data';
 import { followFocus, prefersReducedMotion, scrollToTarget, setAway } from '../lib/motion';
 import Ask from './Ask';
 import BecomePartner from './BecomePartner';
@@ -142,7 +142,7 @@ export default function Contact({ shared = false }: { shared?: boolean }) {
             <h2 className="section-title">
               Claim your place <span className="metal-gold">in the crown</span>
             </h2>
-            <GoldButton href={SITE.registerUrl}>Register now</GoldButton>
+            <GoldButton href={SITE.registerUrl} data-long={REGISTER.wide}>{REGISTER.long}</GoldButton>
             <p className="crown__ask">
               {CALENDAR && (
                 <>

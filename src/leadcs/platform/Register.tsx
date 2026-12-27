@@ -1,5 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from 'react';
-import { BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FRONT_OFFICE, GENDERS, MERCH_PACK, NEWBIE, ROLES, UNIVERSITIES, YEARS, checkAnswers, type Answers, type Field, type Option } from '../../../shared/form.js';
+import { AREAS, BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FEE, FRONT_OFFICE, GENDERS, MERCH_PACK, NEWBIE, OBSTACLES, ROLES, UNIVERSITIES, YEARS, checkAnswers, type Answers, type Field, type Option } from '../../../shared/form.js';
+import { ArrowLeft, Check } from 'lucide-react';
+import { registration } from '../../../shared/registration.js';
+import { CALENDAR } from '../components/CalendarButton';
+import { SITE } from '../data';
 import { isFinePointer, prefersReducedMotion } from '../lib/motion';
 import { LINTEL, TABLET } from './carve';
 import DelegateCard from './DelegateCard';
@@ -12,10 +16,16 @@ const DONE = 'lead.registered';
 const DRAFT = 'lead.draft';
 type Draft = { answers: Answers; submission: string };
 const NEWBIE_SIGNS = { Yes: ['walker'], No: ['person', 'person', 'person'] } as const;
-/** How long the gold takes to run into the name, and how long the stone then takes to become the card. */
-const POUR = 2600;
-const TURN = 1700;
-/** form: the questions. pour: gold runs into the name. turn: the stone becomes the card while the river fades. card: only the card's page is left. */
+/** Registered: the stone flares up at once and becomes the card, as soon as that is drawn (or without it, should that take too long). */
+const POUR = 380;
+const DRAWN_BY = 1600;
+const TURN = 1500;
+/** After a tap the form goes on by itself: at once, or, where several answers may be chosen, when nothing more has been tapped for a while. */
+const ONE_TAP = 480;
+const SEVERAL = 2600;
+/** Answered by writing: only the visitor knows when they are done. */
+const WRITTEN: Field[] = ['name', 'phone', 'email', 'expectations', 'clarify'];
+/** form: the questions. pour: the stone turns to gold. turn: the stone becomes the card while the river fades. card: only the card's page is left. */
 type Stage = 'form' | 'pour' | 'turn' | 'card';
 
 /** The draft lives only in this browser tab, so a stranger on a shared computer does not find it. */
@@ -57,15 +67,46 @@ export default function Register() {
   };
   useEffect(() => {
     if (stage !== 'pour' && stage !== 'turn') return;
-    const timer = setTimeout(() => setStage(stage === 'pour' ? 'turn' : 'card'), stage === 'pour' ? POUR : TURN);
-    return () => clearTimeout(timer);
+    const since = performance.now();
+    const timer = setInterval(() => {
+      const gone = performance.now() - since;
+      if (stage === 'turn') return void (gone >= TURN && setStage('card'));
+      if (gone >= DRAWN_BY || (gone >= POUR && document.querySelector('.prize.is-drawn'))) setStage('turn');
+    }, 40);
+    return () => clearInterval(timer);
   }, [stage]);
   return (
     <>
-      {stage !== 'card' && <Voyage key="voyage" result={result} leaving={stage === 'turn'} onDone={done} />}
+      {stage === 'form' && !registration.open && <Soon />}
+      {(registration.open || stage !== 'form') && stage !== 'card' && <Voyage key="voyage" result={result} leaving={stage === 'turn'} onDone={done} />}
       {/* there from the pour on, unseen, so the card is drawn by the time it is needed */}
       {result && stage !== 'form' && <Welcome key="welcome" result={result} stage={stage} onAgain={() => done(null)} />}
     </>
+  );
+}
+
+/** Registration is switched off (shared/registration.js): the same river and stone, and when to come back. */
+function Soon() {
+  const roomy = useBeside();
+  const instagram = SITE.socials.find((s) => s.label === 'Instagram')!.href;
+  return (
+    <Chamber title="Registration opens soon" className="nile">
+      <River way={0.3} lit={0.3} />
+      <div className="embark">
+        <main id="main" className="asking">
+          <div className="scene">
+            <h1 className="title">Registration <Gold>opens soon</Gold></h1>
+            <p className="scene__more">LEAD CS 13.0 is on 13 &amp; 14 February 2027. The form will open right here, so keep the two days free. We will tell you on Instagram as soon as it does.</p>
+            {!roomy && <div className="scene__answer"><Tablet name="Your name" stone={LINTEL} /></div>}
+          </div>
+          <div className="actions">
+            <a href={instagram} target="_blank" rel="noreferrer" className="hero-gold"><GoldLeaf>Follow us</GoldLeaf></a>
+            {CALENDAR && <a {...CALENDAR} className="outline back">Save the dates</a>}
+          </div>
+        </main>
+        {roomy && <Tablet name="Your name" stone={TABLET} lit={5} signs={16} />}
+      </div>
+    </Chamber>
   );
 }
 
@@ -89,7 +130,7 @@ function Voyage({ result, leaving, onDone }: { result: Result | null; leaving: b
         <main id="main" className="asking">
           {result ? (
             <div className="scene" role="status">
-              <h2 className="title">Your name is <Gold>set in gold</Gold></h2>
+              <h2 className="title">You are <Gold>registered!</Gold></h2>
               {!roomy && <Tablet name={result.name} stone={LINTEL} gold />}
             </div>
           ) : (
@@ -119,6 +160,19 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
   const steps = stepsFor(a);
   const place = steps.findIndex((s) => s.id === at);
   const last = place === steps.length - 1;
+  const { fields } = steps[place];
+  /** Is there nothing left to choose here? The back office is optional, but whoever has a function there is asked for the role too. */
+  const complete = (answers: Answers) => {
+    const found = checkAnswers(answers).errors;
+    return !fields.some((f) => found[f]) && (at !== 'back' || Boolean(answers.boFunctions.length && answers.boRole));
+  };
+  /** Continue is only there for those who need it: who came back to a question they have answered, or who uses the keyboard. */
+  const [help, setHelp] = useState({ at, on: complete(a) });
+  if (help.at !== at) setHelp({ at, on: complete(a) });
+  /** Counts the taps after which the form is about to go on, 0 when it is not. */
+  const [soon, setSoon] = useState(0);
+  const chosen = fields.some((f) => Array.isArray(a[f]) && a[f].length > 0);
+  const canGoOn = help.on || chosen || at === 'back' || fields.some((f) => WRITTEN.includes(f));
 
   useEffect(() => {
     try {
@@ -149,6 +203,7 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
     if (line || moved.current) (line || heading.current)?.focus({ preventScroll: true });
     // the picture of the golden card, so that it is there when the gold has run in
     if (last) new Image().src = '/assets/card/queen.webp';
+    setSoon(0);
     return () => clearTimeout(moving.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at]);
@@ -163,6 +218,8 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
     setAt(to);
   };
   const goBack = () => {
+    clearTimeout(moving.current);
+    setSoon(0);
     if (history.state?.deep) return history.back();
     // opened in the middle, with nothing of the form behind it
     moved.current = true;
@@ -174,6 +231,7 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
 
   const next = () => {
     clearTimeout(moving.current);
+    setSoon(0);
     const found = checkAnswers(a).errors;
     const here = Object.fromEntries(steps[place].fields.filter((f) => found[f]).map((f) => [f, found[f]]));
     setErrors(here);
@@ -183,11 +241,15 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
   };
   const nextNow = useRef(next);
   nextNow.current = next;
-  /** One tap answers and moves on. Not with the arrow keys, which pass over every answer on their way. */
-  const tapped = (e: React.MouseEvent) => {
-    if (e.detail === 0) return;
+  /** A tap answers, and once nothing is left to choose here it moves on. Not with the arrow keys, which pass over every answer on their way. */
+  const tapped = <K extends Field>(e: React.MouseEvent, field: K, value: Answers[K]) => {
     clearTimeout(moving.current);
-    moving.current = setTimeout(() => nextNow.current(), 480);
+    setSoon(0);
+    if (e.detail === 0) return setHelp({ at, on: true });
+    if (!complete({ ...a, [field]: value })) return;
+    const several = Array.isArray(value);
+    if (several) setSoon((n) => n + 1);
+    moving.current = setTimeout(() => nextNow.current(), several ? SEVERAL : ONE_TAP);
   };
 
   /** Takes the visitor to the first question with something to correct. */
@@ -268,9 +330,8 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
       <Note id={field} error={errors[field]} hint={hint} />
     </div>
   );
-  type Single = 'gender' | 'university' | 'year' | 'faculty' | 'newbie' | 'foFunction' | 'foRole' | 'boRole' | 'merch' | 'excitement';
-  /** `alone`: the only question of its step, so the heading names it and one tap moves on. */
-  const radio = (field: Single, o: Option, alone: boolean) => (
+  type Single = 'gender' | 'university' | 'year' | 'faculty' | 'newbie' | 'foFunction' | 'foRole' | 'boRole' | 'merch' | 'excitement' | 'fee' | 'obstacle';
+  const radio = (field: Single, o: Option) => (
     <input
       type="radio"
       name={field}
@@ -278,9 +339,10 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
       checked={a[field] === o.value}
       onChange={() => set(field, o.value)}
       onClick={(e) => {
-        if (alone) tapped(e);
         // the one role that is optional can be taken back
-        else if (field === 'boRole' && a.boRole === o.value) set(field, '');
+        const value = field === 'boRole' && a.boRole === o.value ? '' : o.value;
+        if (!value) set(field, value);
+        tapped(e, field, value);
       }}
       aria-invalid={Boolean(errors[field])}
     />
@@ -288,7 +350,29 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
   const single = (field: Single, options: Option[], { legend, look = '' }: { legend?: string; look?: string } = {}) => (
     <Group field={field} legend={legend} error={errors[field]}>
       <div className={`cartouches ${look}`}>
-        {options.map((o) => <Cartouche key={o.value} label={o.label}>{radio(field, o, !legend)}</Cartouche>)}
+        {options.map((o) => <Cartouche key={o.value} label={o.label}>{radio(field, o)}</Cartouche>)}
+      </div>
+    </Group>
+  );
+
+  const picked = (field: 'boFunctions' | 'areas', value: string, on: boolean) => [...a[field].filter((v) => v !== value), ...(on ? [value] : [])];
+  /** Any number of answers. */
+  const several = (field: 'boFunctions' | 'areas', options: Option[], { legend, look = '' }: { legend?: string; look?: string } = {}) => (
+    <Group field={field} legend={legend} error={errors[field]}>
+      <div className={`cartouches ${look}`}>
+        {options.map((o) => (
+          <Cartouche key={o.value} label={o.label}>
+            <input
+              type="checkbox"
+              name={field}
+              value={o.value}
+              checked={a[field].includes(o.value)}
+              onChange={(e) => set(field, picked(field, o.value, e.target.checked))}
+              onClick={(e) => tapped(e, field, picked(field, o.value, e.currentTarget.checked))}
+              aria-invalid={Boolean(errors[field])}
+            />
+          </Cartouche>
+        ))}
       </div>
     </Group>
   );
@@ -325,7 +409,7 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
           <div className="steles">
             {NEWBIE.map((o) => (
               <label key={o.value} className="stele">
-                {radio('newbie', o, true)}
+                {radio('newbie', o)}
                 <span className="stele__signs" aria-hidden="true">{NEWBIE_SIGNS[o.value as keyof typeof NEWBIE_SIGNS].map((s, i) => <Sign key={i} name={s} />)}</span>
                 <span className="stele__label">{o.label}</span>
               </label>
@@ -345,26 +429,10 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
     }),
     back: () => ({
       asked: <>Your place in the <Gold>back office</Gold></>,
-      more: 'Optional. If you have none, simply continue.',
+      more: 'Only if you have one. Choose every function that applies, then your role.',
       answer: (
         <>
-          <Group field="boFunctions" legend="Back office function, any that apply" error={errors.boFunctions}>
-            <div className="cartouches cartouches--three">
-              {BACK_OFFICE.map((o) => (
-                <Cartouche key={o.value} label={o.label}>
-                  <input
-                    type="checkbox"
-                    name="boFunctions"
-                    checked={a.boFunctions.includes(o.value)}
-                    onChange={(e) => {
-                      const others = a.boFunctions.filter((v) => v !== o.value);
-                      set('boFunctions', e.target.checked ? [...others, o.value] : others);
-                    }}
-                  />
-                </Cartouche>
-              ))}
-            </div>
-          </Group>
+          {several('boFunctions', BACK_OFFICE, { legend: 'Back office function, any that apply', look: 'cartouches--three' })}
           {single('boRole', ROLES, { legend: 'Back office role', look: 'cartouches--four' })}
         </>
       ),
@@ -379,7 +447,7 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
           <div className="suns">
             {EXCITEMENT.map((o) => (
               <label key={o.value}>
-                {radio('excitement', o, true)}
+                {radio('excitement', o)}
                 <span>{o.label}</span>
               </label>
             ))}
@@ -387,6 +455,19 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
         </Group>
       ),
     }),
+    fee: () => ({
+      long: true,
+      asked: <>Would you be comfortable <Gold>paying above LKR 5,000?</Gold></>,
+      more: 'The delegate fee covers two days of accommodation, meals and leadership sessions. The final fee will be announced soon.',
+      answer: single('fee', FEE, { look: 'cartouches--long' }),
+    }),
+    areas: () => ({
+      long: true,
+      asked: <>Which venue areas <Gold>can you travel to?</Gold></>,
+      more: 'Choose every one that works for you. We go on when you stop choosing.',
+      answer: several('areas', AREAS, { look: 'cartouches--long' }),
+    }),
+    obstacle: () => ({ long: true, asked: <>What could <Gold>stop you from coming?</Gold></>, answer: single('obstacle', OBSTACLES, { look: 'cartouches--long' }) }),
     expectations: () => ({
       asked: <>What are your <Gold>expectations?</Gold></>,
       answer: long('expectations', 'What are your expectations from this conference?'),
@@ -427,8 +508,18 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
       </div>
       {failure && <Problem>{failure.message}</Problem>}
       <div className="actions">
-        <button type="submit" className="hero-gold" disabled={busy}><GoldLeaf>{!last ? 'Continue' : busy ? 'Registering…' : 'Register'}</GoldLeaf></button>
-        {place > 0 && <button type="button" className="quiet" disabled={busy} onClick={goBack}>Back</button>}
+        {canGoOn && (
+          <span className="onward">
+            <button type="submit" className="hero-gold" disabled={busy}><GoldLeaf>{last ? (busy ? 'Registering…' : 'Register') : at === 'back' && !chosen && !a.boRole ? 'I have none' : 'Continue'}</GoldLeaf></button>
+            {soon > 0 && <span key={soon} aria-hidden="true" className="onward__soon" style={{ animationDuration: `${SEVERAL}ms` }} />}
+          </span>
+        )}
+        {place > 0 && (
+          <button type="button" className="outline back" disabled={busy} onClick={goBack}>
+            <ArrowLeft size={19} aria-hidden="true" />
+            Back
+          </button>
+        )}
       </div>
     </form>
   );
@@ -496,15 +587,18 @@ function Welcome({ result, stage, onAgain }: { result: Result; stage: Stage; onA
   }, [stage]);
   const message = `I have registered for LEAD CS 13.0, 13 & 14 February 2027. Two days of leadership, adventure and unforgettable memories. Come with me: ${location.origin}/register`;
   return (
-    <Chamber title={waiting ? 'Register' : 'Your journey has begun'} className={`chamber ${waiting ? 'chamber--waiting' : stage === 'turn' ? 'chamber--arriving' : fromStone ? 'chamber--arrived' : ''}`} hidden={waiting}>
+    <Chamber title={waiting ? 'Register' : 'You are registered'} className={`chamber ${waiting ? 'chamber--waiting' : stage === 'turn' ? 'chamber--arriving' : fromStone ? 'chamber--arrived' : ''}`} hidden={waiting}>
       <main id={waiting ? undefined : 'main'} className="chamber__main">
         <div className="welcome">
+          <div className="welcome__done">
+            <span aria-hidden="true" className="welcome__seal"><Check size={34} strokeWidth={3.2} /></span>
+            <h1 ref={heading} tabIndex={-1} className="title">You are <Gold>registered!</Gold></h1>
+            <p>{result.name}, your journey to LEAD CS 13.0 has begun.</p>
+          </div>
           <div className="welcome__card"><DelegateCard name={result.name} /></div>
           <div className="welcome__words">
-            <p className="welcome__signs" aria-hidden="true">𓇋𓂋𓏏𓋴𓈖𓋹</p>
-            <h1 ref={heading} tabIndex={-1} className="title">Your journey <Gold>has begun</Gold></h1>
-            <p>You're registered for LEAD CS 13.0! Your registration code is <b>{result.number}</b>. We'll notify you when payments open.</p>
-            <p className="hint">Registering does not confirm your place yet. Your place is confirmed once your payment has been verified.</p>
+            <p>Your registration code is <b>{result.number}</b>. Share your card and let everyone know you are coming.</p>
+            <p className="hint">Next, we will tell you when payments open. Your place is confirmed once your payment has been verified.</p>
             <div className="actions">
               <a className="gold" href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">Invite Your Friends</a>
               <a className="outline" href="/">Back to the kingdom</a>

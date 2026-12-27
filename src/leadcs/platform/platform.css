@@ -76,15 +76,20 @@ button:disabled { opacity: 0.6; cursor: default; }
 .prize .actions { position: relative; z-index: 1; margin-top: 24px; } /* above the shadow of the card */
 .prize .prize__photo { margin-top: 10px; }
 .prize .hint { min-height: 24px; margin-top: 4px; }
-.welcome { display: grid; justify-items: center; gap: 34px; padding-top: 10px; }
+.welcome { display: grid; justify-items: center; gap: 28px; padding-top: 4px; }
 .welcome__card { width: min(380px, 84vw); }
+/* the first thing to be seen: it has worked */
+.welcome__done { display: grid; justify-items: center; text-align: center; }
+.welcome__done .title { font-size: clamp(2.05rem, min(4.4vw, 8.4svh), 4.6rem); }
+.welcome__done p { margin-top: 10px; font-size: 1.12rem; overflow-wrap: anywhere; }
+.welcome__seal { display: grid; place-items: center; width: 62px; height: 62px; margin-bottom: 14px; border-radius: 50%; color: #2b1402; background: linear-gradient(rgba(255, 246, 208, 0.55), transparent 45%, rgba(110, 58, 2, 0.36)), var(--leaf) center / 200px #e8b243; box-shadow: 0 0 0 3px #1b0f06, 0 0 0 5px #e0a640, 0 0 40px rgba(255, 176, 60, 0.75); }
 .welcome__words { max-width: 54ch; }
 .welcome__words p { margin-top: 18px; }
-.welcome__words .title { font-size: clamp(2.1rem, min(4.4vw, 8.4svh), 4.6rem); }
-.welcome__words .welcome__signs { margin: 0 0 14px; font: 34px/1 'Noto Sans Egyptian Hieroglyphs'; letter-spacing: 0.35em; color: #ffcb4e; text-shadow: 0 0 18px rgba(255, 160, 44, 0.75); }
 @media (min-width: 860px) {
-  .welcome { grid-template-columns: min(400px, 40svh + 40px, 38vw) minmax(0, 1fr); align-items: center; gap: clamp(50px, 7vw, 110px); }
-  .welcome__card { width: 100%; }
+  .welcome { grid-template: 'card done' auto 'card words' auto / min(400px, 40svh + 40px, 38vw) minmax(0, 1fr); align-content: center; gap: 0 clamp(50px, 7vw, 110px); }
+  .welcome__card { grid-area: card; align-self: center; width: 100%; }
+  .welcome__done { grid-area: done; align-self: end; justify-self: start; justify-items: start; text-align: left; }
+  .welcome__words { grid-area: words; justify-self: start; }
 }
 /* it comes out of a blaze of light */
 .prize.is-drawn .prize__card { animation: blaze 1.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
@@ -100,18 +105,19 @@ button:disabled { opacity: 0.6; cursor: default; }
 .chamber--arriving { position: relative; z-index: 2; isolation: isolate; background: none; }
 .chamber--arriving::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--wall); animation: wall-up 1.3s ease 0.1s both; }
 @keyframes wall-up { from { opacity: 0; } }
-.chamber--arriving .prize.is-drawn .prize__card { animation: stone-to-card 1.5s cubic-bezier(0.3, 0, 0.1, 1) both; }
+.chamber--arriving .prize.is-drawn .prize__card { animation: stone-to-card 1.3s cubic-bezier(0.3, 0, 0.1, 1) both; }
 @keyframes stone-to-card {
   0% { filter: brightness(3.4); transform: rotateY(-21deg); }
   12% { filter: brightness(4.6); }
   55% { filter: brightness(1.7); }
   100% { filter: none; transform: rotateY(-360deg); }
 }
-.chamber--arriving :is(.welcome__words > *, .prize > :not(.prize__card)) { animation: surface 0.8s var(--ease-expo) 0.75s both; }
-.chamber--arriving .welcome__words > :nth-child(2) { animation-delay: 0.85s; }
-.chamber--arriving .welcome__words > :nth-child(n + 3) { animation-delay: 0.95s; }
+.chamber--arriving .welcome__done { animation: surface 0.6s var(--ease-expo) 0.15s both; }
+.chamber--arriving .welcome__seal { animation: seal 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s both; }
+@keyframes seal { from { scale: 0; } }
+.chamber--arriving :is(.welcome__words > *, .prize > :not(.prize__card)) { animation: surface 0.7s var(--ease-expo) 0.6s both; }
 .chamber--arriving .welcome__card { position: relative; z-index: 1; }
-.nile--done .tablet { animation: flare 0.5s ease-in 2.1s both; }
+.nile--done .tablet { animation: flare 0.34s ease-in both; }
 @keyframes flare {
   from { filter: none; }
   to { filter: brightness(3.4); }
@@ -261,7 +267,13 @@ button:disabled { opacity: 0.6; cursor: default; }
 .nile .hero-gold { height: auto; min-height: 62px; padding: 10px 2.7rem; font-size: 15px; letter-spacing: 0.16em; line-height: 1.3; text-shadow: none; cursor: pointer; }
 .nile .hero-gold:hover .hero-gold__label { letter-spacing: inherit; }
 .nile .hero-gold__leaf { background-position: 0 0, 0 0, -106px -141px; } /* a clean piece of the leaf, without flecks beside the word */
-.nile :is(.hero-gold, .quiet):focus-visible { outline: 2px solid #ffd98a; outline-offset: 4px; }
+.back { gap: 9px; padding-inline: 22px 26px; font-size: 16px; color: #ffe6ae; background: rgba(16, 9, 5, 0.6); }
+.back:disabled { opacity: 0.5; }
+/* fills up while the form waits for one more choice, then it goes on */
+.onward { position: relative; display: inline-flex; }
+.onward__soon { position: absolute; left: 14%; right: 14%; bottom: -11px; height: 4px; border-radius: 2px; background: #ffcf66; box-shadow: 0 0 12px rgba(255, 176, 60, 0.9); transform-origin: left; animation: onward linear both; }
+@keyframes onward { from { transform: scaleX(0); } }
+.nile :is(.hero-gold, .quiet, .back):focus-visible { outline: 2px solid #ffd98a; outline-offset: 4px; }
 .nile .quiet { padding: 0 8px; font-size: 15px; color: #fff0d2; }
 
 /* ---------- the stone ---------- */

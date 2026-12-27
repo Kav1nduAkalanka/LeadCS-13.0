@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import gsap from 'gsap';
-import { ABOUT, MANAGERS, OCP, OC_TEAMS, SITE } from '../data';
+import { ABOUT, MANAGERS, OCP, OC_TEAMS, SITE, REGISTER } from '../data';
 import { fullSrc, thumbSrc } from '../gallery';
 import { useStage } from '../hooks/useStage';
 import { setInside } from '../lib/darkness';
@@ -262,7 +262,7 @@ export default function Story() {
         </h2>
         <p data-rise>Keep the two days free. We will tell you where to go as soon as the venue is announced.</p>
         <div className="come__ways" data-rise>
-          <GoldButton href={SITE.registerUrl}>Register now</GoldButton>
+          <GoldButton href={SITE.registerUrl} data-long={REGISTER.wide}>{REGISTER.long}</GoldButton>
           <CalendarButton />
         </div>
       </section>

@@ -1,11 +1,13 @@
 // @ts-check
 /** Checks a registration and submits it to the OC's Tally form, the way Tally's own page does. */
 import { checkAnswers } from '../shared/form.js';
+import { registration } from '../shared/registration.js';
 import { FORM_ID, toTally } from '../shared/tally.js';
 
 export const maxDuration = 30;
 
 const MESSAGES = {
+  CLOSED: [403, 'Registration is not open at the moment. Please come back soon.'],
   INVALID: [400, 'Please check what you entered.'],
   UNAVAILABLE: [502, 'Something went wrong on our side. Your answers are still here, so please try again in a moment.'],
 };
@@ -18,6 +20,7 @@ export async function POST(request) {
   const origin = request.headers.get('origin') ?? '';
   // only this site's own form may send
   if (!URL.canParse(origin) || new URL(origin).host !== host) return refuse('INVALID');
+  if (!registration.open) return refuse('CLOSED');
   const body = await request.text();
   /** @type {any} */
   let b = null;
