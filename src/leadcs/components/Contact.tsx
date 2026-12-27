@@ -11,36 +11,19 @@ import { setRiver } from '../lib/riverSound';
 import { canRun3D, clamp01, joinWorld } from './world/can';
 import type { NightScene } from './night/NightScene';
 
-/** From here on the lantern is lit, also for those who scroll on without pressing "Light it". */
-const LIT_BY = 0.34;
-/** For how many screens of scrolling the blank lantern waits for the visitor. */
-const WAITS = 1.35;
-
 /** 0 = the river is dark, 1 = the sky is full of lanterns. */
-export const risen = (r: DOMRect, vh: number) => {
-  if (prefersReducedMotion()) return 1;
-  const gone = vh * 0.1 - r.top;
-  const wait = vh * WAITS;
-  return clamp01(gone < wait ? (gone / wait) * LIT_BY : LIT_BY + ((gone - wait) / (r.height - vh - wait)) * (1 - LIT_BY));
-};
+export const risen = (r: DOMRect, vh: number) => (prefersReducedMotion() ? 1 : clamp01((vh * 0.1 - r.top) / (r.height - vh)));
 
-/** The visitor has pressed "Light it". */
-let struck = false;
-
-/** Tells the night where the visitor is: their lantern is lit by them, or once they scroll on without it. */
+/** Tells the night where the visitor is: behind the contacts the sky is quiet, and as they leave it the lanterns light and rise. */
 export const tellNight = (night: NightScene, r: DOMRect, vh: number) => {
-  // back at the sunset the lantern is blank again
-  if (r.top > vh * 1.4) struck = false;
-  else if (risen(r, vh) > LIT_BY) struck = true;
   night.present = clamp01((vh * 0.6 - r.top) / (vh * 0.35));
-  // behind the contacts the sky is quiet; the lanterns come back with the last screen
-  night.called = struck && night.present > 0.35;
+  night.called = night.present > 0.35;
 };
 
 const isSet = (href: string) => href !== '' && href !== '#';
 
 /**
- * The last screen: the river again, at night. The visitor lights the one lantern on the boat, then the whole sky follows; the page ends here.
+ * The last screen: the river again, at night. The lantern on the boat lights, then the whole sky follows; the page ends here.
  * On the home page the evening scene lies behind it already (`shared`).
  */
 export default function Contact({ shared = false }: { shared?: boolean }) {
@@ -86,10 +69,7 @@ export default function Contact({ shared = false }: { shared?: boolean }) {
     const scene = crown.current!;
     const ui = scene.querySelector<HTMLElement>('[data-crown-ui]')!;
     const base = scene.querySelector<HTMLElement>('[data-crown-base]')!;
-    const blank = scene.querySelector<HTMLElement>('[data-crown-blank]');
-    const light = blank?.querySelector('button');
-    for (const node of [blank, ui, base]) if (node) setAway(node, true);
-    let here = 0;
+    for (const node of [ui, base]) setAway(node, true);
     /** How far the sound button has to step up. */
     let lifted = '';
     const tick = () => {
@@ -103,20 +83,13 @@ export default function Contact({ shared = false }: { shared?: boolean }) {
         setAway(node, o < 0.01);
         return o;
       };
-      if (blank) {
-        const on = !struck && p < LIT_BY && r.top < window.innerHeight * 0.06;
-        here += ((on ? 1 : 0) - here) * 0.09;
-        blank.style.opacity = here.toFixed(3);
-        setAway(blank, !on);
-        light!.tabIndex = struck ? -1 : 0;
-      }
       show(ui, 0.5, 0.2);
       // last of all, the links rise into the foot of the same screen: the page ends here
       const foot = `${Math.round(show(base, 0.8, 0.16) * base.offsetHeight)}px`;
       if (foot !== lifted) document.documentElement.style.setProperty('--foot', (lifted = foot));
     };
     gsap.ticker.add(tick);
-    const unfollow = followFocus(scene, (el) => (el === blank ? window.scrollY + scene.getBoundingClientRect().top + 2 : document.documentElement.scrollHeight));
+    const unfollow = followFocus(scene, () => document.documentElement.scrollHeight);
     return () => {
       gsap.ticker.remove(tick);
       unfollow();
@@ -130,14 +103,6 @@ export default function Contact({ shared = false }: { shared?: boolean }) {
         <div className="crown__stage">
           {shared ? null : still ? <div aria-hidden="true" className="poster poster--night" /> : <div ref={host} className="world" />}
           <div aria-hidden="true" className="crown__shade" />
-          {!still && (
-            <div data-crown-blank className="crown__blank">
-              <p>This lantern is blank. It is yours.</p>
-              <button type="button" className="hero-gold hero-gold--small" onClick={() => (struck = true)}>
-                <GoldFace>Light it</GoldFace>
-              </button>
-            </div>
-          )}
           <div data-crown-ui className="crown__ui">
             <h2 className="section-title">
               Claim your place <span className="metal-gold">in the crown</span>

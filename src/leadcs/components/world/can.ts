@@ -43,19 +43,24 @@ const letters = () =>
   ]).catch(() => undefined);
 
 /**
- * A phone gets one thing after the other: the gate, then the river while the visitor walks the corridor, then the rest
- * once they are on the river. A computer has the room to go on straight away. Whoever comes back to a place further down gets
+ * A phone gets one thing after the other: the gate, then the river while the visitor walks the corridor, then the rest,
+ * still in the corridor if they take their time. A computer has the room to go on straight away. Whoever comes back to a place further down gets
  * the scene of that place first (FIRST_PART).
  */
 const phone = window.matchMedia('(pointer: coarse)').matches;
 const opened = new Promise<void>((r) => (fromInside || !phone ? r() : on('calm', () => r())));
-const landed = new Promise<void>((r) => (phone ? window.addEventListener('leadcs:landed', () => setTimeout(r, 600), { once: true }) : r()));
+/** The first scene is there, or the visitor is on it already. */
+const settled = new Promise<void>((r) => {
+  if (!phone) return r();
+  on<{ part: string; share: number }>('built', ({ part, share }) => part === FIRST_PART && share >= 1 && setTimeout(r, 300));
+  window.addEventListener('leadcs:landed', () => setTimeout(r, 600), { once: true });
+});
 
 /** Take part in the world as soon as it has loaded. Returns how to leave it again. */
 export function joinWorld(part: Part) {
   let gone = false;
   let leave: (() => void) | undefined;
-  void (part.name === FIRST_PART ? opened : landed).then(() => Promise.all([import('./World'), letters()])).then(
+  void (part.name === FIRST_PART ? opened : settled).then(() => Promise.all([import('./World'), letters()])).then(
     ([{ world }]) => {
       if (!gone) leave = world.join(part);
     },
@@ -69,7 +74,7 @@ export function joinWorld(part: Part) {
     leave?.();
   };
 }
-/** The visitor is here already: build as fast as possible. */
-export const rushWorld = () => {
-  void import('./World').then(({ world }) => world.rush(), () => undefined);
+/** The visitor is here already: build as fast as possible, the first scene or all of them. */
+export const rushWorld = (all = false) => {
+  void import('./World').then(({ world }) => world.rush(all), () => undefined);
 };

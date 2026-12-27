@@ -27,9 +27,9 @@ type Lantern = { home: THREE.Vector3; drift: THREE.Vector3; delay: number; size:
 
 export class NightScene extends WorldScene {
   declare water: ReturnType<typeof buildWater>;
-  /** The page says when the visitor lights the lantern, or has scrolled on without it. */
+  /** The page says when the lanterns light: as the last screen comes. */
   called = false;
-  /** 0 while other words fill the screen, 1 on the last one: the lantern waits for that. */
+  /** 0 while other words fill the screen, 1 on the last one. */
   present = 1;
   /** All lanterns together: they go out again when the visitor walks back to the sunset. */
   private burn = 0;
@@ -202,7 +202,8 @@ export class NightScene extends WorldScene {
     this.burn = clamp01(this.burn + (this.called ? dt : -dt) / 0.9);
     if (!evening || !this.burn) this.lit = -1;
     else if (this.called && this.lit < 0) this.lit = 0;
-    if (this.lit >= 0) this.lit += dt;
+    // whoever comes down in one go finds the sky alight almost at once
+    if (this.lit >= 0) this.lit += at > 1.4 && this.lit < 5 ? dt * 5 : dt;
 
     /* the boat drifts on; at the very end the view lifts to follow the lanterns */
     // sooner on a phone, where the words come up right under the letters
@@ -225,7 +226,7 @@ export class NightScene extends WorldScene {
     const { p } = this;
     let sum = 0;
 
-    /* the visitor's own: held up unlit in front of them, then it floats into the open sky above the letters and stays the nearest one */
+    /* the visitor's own: it lights in front of them, then floats into the open sky above the letters and stays the nearest one */
     const burning = this.lit < 0 ? 0 : smooth(clamp01(this.lit / 1.2)) * this.burn;
     const away = smooth(clamp01((this.lit - 0.4) / 2.1));
     this.hold(this.mine, 0, this.tall ? -0.06 : -0.18, 7);

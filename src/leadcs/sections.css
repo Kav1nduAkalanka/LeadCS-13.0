@@ -920,7 +920,7 @@
 }
 .crown {
   position: relative;
-  height: 324svh; /* 135 of it the lantern waits: WAITS in Contact.tsx */
+  height: 190svh;
 }
 .crown__stage {
   position: sticky;
@@ -2686,6 +2686,15 @@
   }
 }
 @media (max-width: 639px) {
+  /* always above the links that rise into the foot of the screen */
+  .ending .crown__ui {
+    padding-bottom: calc(max(var(--foot, 0px), 170px) + 8px);
+  }
+  /* clear of the sound button in the corner */
+  .crown__ui .crown__ask {
+    max-width: calc(100vw - 144px);
+    text-wrap: balance;
+  }
   .ending .crown__ui .section-title {
     font-size: min(6.3vw, 1.9rem);
   }
@@ -3023,23 +3032,6 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-/* the lantern on the prow waits for the visitor */
-.crown__blank {
-  position: absolute;
-  inset: 21svh var(--pad) auto;
-  display: grid;
-  justify-items: center;
-  gap: 1.3rem;
-  text-wrap: balance;
-  text-align: center;
-}
-.crown__blank p {
-  font-family: var(--font-monument);
-  font-size: clamp(1.5rem, 2.6vw, 2.5rem);
-  font-weight: 700;
-  color: #ffe9bf;
-  text-shadow: 0 2px 22px rgba(4, 3, 10, 0.95);
-}
 /* the words under the painted veil */
 .voyage__veil {
   inset: auto var(--pad) clamp(24px, 6svh, 62px);
@@ -3159,16 +3151,6 @@ button {
   }
   .voyage__wall .hero-gold {
     margin-top: 0;
-    height: 46px;
-  }
-  .crown__blank {
-    inset: 76px var(--pad) auto;
-    gap: 8px;
-  }
-  .crown__blank p {
-    font-size: 1.2rem;
-  }
-  .crown__blank .hero-gold {
     height: 46px;
   }
   /* below the ring, clear of the words on the left */
@@ -3870,10 +3852,6 @@ button {
   }
   .voyage__text--middle {
     max-width: 36vw;
-  }
-  .crown__blank {
-    inset-block-start: 15svh;
-    gap: 0.9rem;
   }
 }
 

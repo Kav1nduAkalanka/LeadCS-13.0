@@ -6,7 +6,7 @@ import { getLenis, jumpTo, prefersReducedMotion, scrollToTarget } from '../../li
 import { fromInside, place } from '../../lib/visit';
 import { emit, markSceneReady, on } from '../../lib/sceneBus';
 import { standStill } from '../stage/Stage';
-import { canRun3D, rushWorld } from '../world/can';
+import { PARTS, canRun3D, rushWorld } from '../world/can';
 import Inscription from './Inscription';
 import { TombScene } from './TombScene';
 
@@ -199,19 +199,22 @@ export default function Prologue() {
       }
     };
 
-    /* the river may still be on its way: nobody is let out onto an empty one, but nobody waits long either */
+    /* The river may still be on its way: nobody is let out onto an empty one. On a computer the whole page has to be there, so that nobody
+       can scroll faster than it is built; a phone would take too long for that. Nobody waits for ever either. */
+    const phone = window.matchMedia('(pointer: coarse)').matches;
+    const missing = new Set(phone ? ['river'] : Object.keys(PARTS));
     let river = !canRun3D();
     const waiting: (() => void)[] = [];
     const riverIsReady = () => {
       river = true;
       waiting.splice(0).forEach((go) => go());
     };
-    offs.push(on<{ part: string; share: number }>('built', ({ part, share }) => part === 'river' && share >= 1 && riverIsReady()));
+    offs.push(on<{ part: string; share: number }>('built', ({ part, share }) => share >= 1 && missing.delete(part) && !missing.size && riverIsReady()));
     const whenRiver = (go: () => void) => {
       if (river) return go();
-      rushWorld();
+      rushWorld(!phone);
       waiting.push(go);
-      setTimeout(riverIsReady, 12000);
+      setTimeout(riverIsReady, phone ? 12000 : 30000);
     };
 
     /** Skipped: dissolve into the hero from here, at the gate or in the corridor. */
