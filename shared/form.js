@@ -16,6 +16,7 @@ export const FRONT_OFFICE = same(['iGV', 'iGT', 'oGV', 'oGT']);
 export const BACK_OFFICE = same(['BD', 'PR and IM', 'MKT', 'FNL', 'TM', 'EM']);
 export const ROLES = same(['Manager', 'Specialist', 'Team Leader', 'Member']);
 export const MERCH_PACK = same(['Yes', 'No', "Haven't decided yet"]);
+export const MERCH_KINDS = same(['T-Shirt', 'Bucket hat', 'Tote bag', 'Wrist band']);
 export const EXCITEMENT = same(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
 
 export const FEE = same(['Yes, up to LKR 6,000', 'Yes, up to LKR 7,000', 'Yes, even above LKR 7,000', 'Maybe, depending on the final fee', 'No, my maximum budget is LKR 5,000']);
@@ -25,7 +26,7 @@ export const OBSTACLES = same(['The delegate fee', "Parents' permission", 'Exams
 export const EMPTY = {
   name: '', gender: '', phone: '', email: '', university: '', year: '', faculty: '', newbie: '',
   foFunction: '', foRole: '', boFunctions: /** @type {string[]} */ ([]), boRole: '',
-  merch: '', excitement: '', fee: '', areas: /** @type {string[]} */ ([]), obstacle: '', expectations: '', clarify: '',
+  merch: '', merchKinds: /** @type {string[]} */ ([]), excitement: '', fee: '', areas: /** @type {string[]} */ ([]), obstacle: '', expectations: '', clarify: '',
 };
 /** @typedef {typeof EMPTY} Answers */
 /** @typedef {keyof Answers} Field */
@@ -34,7 +35,7 @@ export const EMPTY = {
 export const SECTIONS = /** @type {{ title: string, fields: Field[], skip?: (a: Answers) => boolean }[]} */ ([
   { title: 'Your details', fields: ['name', 'gender', 'phone', 'email', 'university', 'year', 'faculty', 'newbie'] },
   { title: 'Your role', fields: ['foFunction', 'foRole', 'boFunctions', 'boRole'], skip: (a) => a.newbie === 'Yes' },
-  { title: 'Your expectations', fields: ['merch', 'excitement', 'fee', 'areas', 'obstacle', 'expectations', 'clarify'] },
+  { title: 'Your expectations', fields: ['merch', 'merchKinds', 'excitement', 'fee', 'areas', 'obstacle', 'expectations', 'clarify'] },
 ]);
 
 /** Tidy spacing, drop control characters. Joiners stay: Sinhala needs them. @param {unknown} v */
@@ -92,6 +93,7 @@ export function checkAnswers(input) {
     faculty: one(a.faculty),
     newbie: one(a.newbie),
     merch: one(a.merch),
+    merchKinds: list(a.merchKinds, MERCH_KINDS),
     excitement: one(a.excitement),
     fee: one(a.fee),
     areas: list(a.areas, AREAS),
@@ -118,6 +120,8 @@ export function checkAnswers(input) {
   if (!among(FACULTIES, value.faculty)) errors.faculty = 'Please choose your faculty.';
   if (!among(NEWBIE, value.newbie)) errors.newbie = 'Please choose one.';
   if (!among(MERCH_PACK, value.merch)) errors.merch = 'Please choose one.';
+  // Tally asks everyone, also those who do not want a pack
+  if (!value.merchKinds.length) errors.merchKinds = 'Please choose at least one.';
   if (!among(EXCITEMENT, value.excitement)) errors.excitement = 'Please choose a number.';
   if (!among(FEE, value.fee)) errors.fee = 'Please choose one.';
   if (!value.areas.length) errors.areas = 'Please choose at least one area.';

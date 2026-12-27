@@ -84,6 +84,13 @@ export const QUESTIONS = {
     'No': 'f74a88fe-0ac3-42ff-a00f-2de66bc62697',
     "Haven't decided yet": '1b76c3eb-d7b4-49ed-b01e-72c7c1c81a30',
   } },
+  // What kind of merch do you like to purchase (any number of them)
+  merchKinds: { question: '12c4e54a-b3b4-49e8-880f-de8dd73f0b00', options: {
+    'T-Shirt': '084764aa-6578-48a8-9a96-cc61cc1a2456',
+    'Bucket hat': '5f9d4bd0-1f8a-436c-a441-bf0c729ab039',
+    'Tote bag': '468d75b6-2432-44ee-a82c-7c2a4a7b3c47',
+    'Wrist band': '6275a54a-c597-4f7c-9efd-4b3213727b0b',
+  } },
   // How excited are you to join Lead CS 13.0?
   excitement: { question: 'e7950181-a445-45a2-8637-28cffc01e826', options: {
     '0': 'b7b7e970-3985-4ec1-873a-d762e980fcbb',
@@ -106,7 +113,7 @@ export const QUESTIONS = {
     'Maybe, depending on the final fee': '36a712df-fb8d-46ef-9424-0e428fa728c2',
     'No, my maximum budget is LKR 5,000': '7327c4c3-e60e-44ea-a700-d2945f55f95b',
   } },
-  // Which venue areas can you travel to? (any number of them)
+  // Which venue areas would you prefer (any number of them)
   areas: { question: 'fdf153fd-2153-4f25-8648-e197acac5e29', options: {
     'Around Colombo': '6463f0ff-0497-4f0d-afa0-4ea8910b92b5',
     'Around Negombo': 'aa881d5c-738e-4671-bc7e-430ec2bf6558',

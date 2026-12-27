@@ -3,7 +3,7 @@ import { isFinePointer, prefersReducedMotion } from '../lib/motion';
 import { TABLET, carve, type Stone } from './carve';
 
 /** The eye of Horus first, the ankh (life) last. */
-const SIGNS = [...'𓂀𓄿𓈖𓃭𓉐𓅓𓇋𓆑𓅱𓎡𓋴𓏏𓊪𓂋𓆣𓋹'];
+const SIGNS = [...'𓂀𓄿𓈖𓃭𓉐𓅓𓇋𓆑𓅱𓎡𓋴𓏏𓊪𓂋𓇳𓆣𓋹'];
 
 /** Two columns of signs, one for every question. Cut in the black stone, and burning gold once it has been answered. */
 const Signs = ({ lit, of }: { lit: number; of: number }) => (

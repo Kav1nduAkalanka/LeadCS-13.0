@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from 'react';
-import { AREAS, BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FEE, FRONT_OFFICE, GENDERS, MERCH_PACK, NEWBIE, OBSTACLES, ROLES, UNIVERSITIES, YEARS, checkAnswers, type Answers, type Field, type Option } from '../../../shared/form.js';
+import { AREAS, BACK_OFFICE, EMPTY, EXCITEMENT, FACULTIES, FEE, FRONT_OFFICE, GENDERS, MERCH_KINDS, MERCH_PACK, NEWBIE, OBSTACLES, ROLES, UNIVERSITIES, YEARS, checkAnswers, type Answers, type Field, type Option } from '../../../shared/form.js';
 import { ArrowLeft, Check } from 'lucide-react';
 import { registration } from '../../../shared/registration.js';
 import { CALENDAR } from '../components/CalendarButton';
@@ -9,7 +9,7 @@ import { LINTEL, TABLET } from './carve';
 import DelegateCard from './DelegateCard';
 import { Chamber, GoldLeaf, Problem, Sign } from './parts';
 import River from './River';
-import { openAt, stepsFor, type StepId } from './steps.js';
+import { STEPS, openAt, stepsFor, type StepId } from './steps.js';
 import Tablet from './Tablet';
 
 const DONE = 'lead.registered';
@@ -104,7 +104,7 @@ function Soon() {
             {CALENDAR && <a {...CALENDAR} className="outline back">Save the dates</a>}
           </div>
         </main>
-        {roomy && <Tablet name="Your name" stone={TABLET} lit={5} signs={16} />}
+        {roomy && <Tablet name="Your name" stone={TABLET} lit={5} signs={STEPS.length} />}
       </div>
     </Chamber>
   );
@@ -355,9 +355,10 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
     </Group>
   );
 
-  const picked = (field: 'boFunctions' | 'areas', value: string, on: boolean) => [...a[field].filter((v) => v !== value), ...(on ? [value] : [])];
+  type Several = 'boFunctions' | 'merchKinds' | 'areas';
+  const picked = (field: Several, value: string, on: boolean) => [...a[field].filter((v) => v !== value), ...(on ? [value] : [])];
   /** Any number of answers. */
-  const several = (field: 'boFunctions' | 'areas', options: Option[], { legend, look = '' }: { legend?: string; look?: string } = {}) => (
+  const several = (field: Several, options: Option[], { legend, look = '' }: { legend?: string; look?: string } = {}) => (
     <Group field={field} legend={legend} error={errors[field]}>
       <div className={`cartouches ${look}`}>
         {options.map((o) => (
@@ -438,6 +439,12 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
       ),
     }),
     merch: () => ({ long: true, asked: <>Would you be interested in <Gold>purchasing a merch pack?</Gold></>, answer: single('merch', MERCH_PACK, { look: 'cartouches--long' }) }),
+    kinds: () => ({
+      long: true,
+      asked: <>What kind of merch <Gold>would you like?</Gold></>,
+      more: a.merch === 'No' ? 'Just in case you change your mind. Choosing here does not order anything.' : 'Choose every one you like. We go on when you stop choosing.',
+      answer: several('merchKinds', MERCH_KINDS),
+    }),
     excitement: () => ({
       long: true,
       asked: <>How excited are you to <Gold>join LEAD CS 13.0?</Gold></>,
@@ -463,8 +470,8 @@ function Form({ draft, setDraft, at, roomy, setAt, onDone }: FormProps) {
     }),
     areas: () => ({
       long: true,
-      asked: <>Which venue areas <Gold>can you travel to?</Gold></>,
-      more: 'Choose every one that works for you. We go on when you stop choosing.',
+      asked: <>Which venue areas <Gold>would you prefer?</Gold></>,
+      more: 'Choose every one you would like. We go on when you stop choosing.',
       answer: several('areas', AREAS, { look: 'cartouches--long' }),
     }),
     obstacle: () => ({ long: true, asked: <>What could <Gold>stop you from coming?</Gold></>, answer: single('obstacle', OBSTACLES, { look: 'cartouches--long' }) }),
