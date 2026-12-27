@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { INTRO } from '../../data';
-import { getLenis, prefersReducedMotion, scrollToTarget } from '../../lib/motion';
-import { fromInside } from '../../lib/visit';
+import { getLenis, jumpTo, prefersReducedMotion, scrollToTarget } from '../../lib/motion';
+import { fromInside, place } from '../../lib/visit';
 import { emit, markSceneReady, on } from '../../lib/sceneBus';
 import { standStill } from '../stage/Stage';
 import { canRun3D, rushWorld } from '../world/can';
@@ -160,6 +160,15 @@ export default function Prologue() {
       offs.push(free);
     };
 
+    /** On from where the visitor stepped aside. The page without 3D may still be growing to its full length. */
+    let back = false;
+    const goBack = (to: NonNullable<typeof place>, since: number) => {
+      const length = document.documentElement.scrollHeight;
+      if (length < to.of * 0.8 && performance.now() - since < 4000) return void setTimeout(() => goBack(to, since), 100);
+      // the window may have another size by now
+      jumpTo((to.y / to.of) * length);
+    };
+
     /** The hero has landed: take the prologue out of the page so it can't be scrolled back to. */
     const retire = () => {
       el.style.display = 'none';
@@ -177,7 +186,11 @@ export default function Prologue() {
       ScrollTrigger.refresh();
       // a link from another page, such as /#contact: go on to that place
       const goal = location.hash.slice(1);
-      if (!goal || !document.getElementById(goal)) letGo();
+      if (place && !back) {
+        back = true;
+        lockScroll(false);
+        goBack(place, performance.now());
+      } else if (!goal || !document.getElementById(goal)) letGo();
       else {
         lockScroll(false);
         scrollToTarget(`#${goal}`);
@@ -373,7 +386,7 @@ export default function Prologue() {
           Skip the intro
         </button>
 
-        <div data-night-cue className="pointer-events-none absolute inset-x-0 bottom-[calc(100lvh-100svh+max(5svh,26px))] flex flex-col items-center gap-2.5 opacity-0">
+        <div data-night-cue className="pointer-events-none absolute inset-x-0 bottom-[calc(100lvh-100svh+var(--under)+max(5svh,26px))] flex flex-col items-center gap-2.5 opacity-0">
           <span className="font-monument text-[11px] uppercase tracking-[0.4em] text-papyrus/80">Scroll to walk in</span>
           <span className="h-10 w-px overflow-hidden bg-papyrus/20">
             <span className="block h-1/2 w-full animate-[cue-drop_1.8s_ease-in-out_infinite] bg-gold" />

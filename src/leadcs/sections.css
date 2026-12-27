@@ -920,7 +920,7 @@
 }
 .crown {
   position: relative;
-  height: 235svh;
+  height: 324svh; /* 135 of it the lantern waits: WAITS in Contact.tsx */
 }
 .crown__stage {
   position: sticky;
@@ -2309,7 +2309,7 @@
 /* the words stand on a little shadow, wherever they are */
 .voyage__shade {
   position: absolute;
-  inset: 45% 0 0;
+  inset: calc(45% - 1.5 * var(--under)) 0 0;
   pointer-events: none;
   background: linear-gradient(0deg, rgba(10, 6, 5, 0.82), rgba(10, 6, 5, 0.42) 42%, transparent);
 }
@@ -2349,7 +2349,7 @@
 .voyage__words {
   position: absolute;
   inset: 0 0 auto;
-  height: 100svh;
+  height: calc(100svh - var(--under));
   pointer-events: none;
   text-shadow: 0 1px 14px rgba(8, 4, 2, 0.85);
 }
@@ -2579,7 +2579,7 @@
 }
 @media (max-width: 899px) {
   .voyage__shade {
-    top: 32%;
+    top: calc(32% - 1.5 * var(--under));
   }
   .voyage__text--right {
     left: var(--pad);
@@ -2664,7 +2664,7 @@
 .ask__stage {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: calc(100svh - var(--under));
   padding: 76px var(--pad) 20px;
   display: grid;
   grid-template: 'one head two' auto 'one letter two' auto / minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr);
@@ -3352,7 +3352,7 @@ button {
 .drape__say,
 .drape__label {
   position: absolute;
-  inset: auto 0 clamp(34px, 8svh, 90px);
+  inset: auto 0 calc(var(--under) + clamp(34px, 8svh, 90px));
   display: grid;
   justify-items: center;
   gap: 2svh;
