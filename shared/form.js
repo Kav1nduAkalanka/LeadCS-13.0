@@ -16,7 +16,7 @@ export const FRONT_OFFICE = same(['iGV', 'iGT', 'oGV', 'oGT']);
 export const BACK_OFFICE = same(['BD', 'PR and IM', 'MKT', 'FNL', 'TM', 'EM']);
 export const ROLES = same(['Manager', 'Specialist', 'Team Leader', 'Member']);
 export const MERCH_PACK = same(['Yes', 'No', "Haven't decided yet"]);
-export const MERCH_KINDS = same(['T-Shirt', 'Bucket hat', 'Tote bag', 'Wrist band']);
+export const MERCH_KINDS = same(['T-Shirt', 'Bucket hat', 'Tote bag', 'Wrist band', 'Sticker Card']);
 export const EXCITEMENT = same(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
 
 export const FEE = same(['Yes, up to LKR 6,000', 'Yes, up to LKR 7,000', 'Yes, even above LKR 7,000', 'Maybe, depending on the final fee', 'No, my maximum budget is LKR 5,000']);

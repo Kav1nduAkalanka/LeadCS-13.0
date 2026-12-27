@@ -90,6 +90,7 @@ export const QUESTIONS = {
     'Bucket hat': '5f9d4bd0-1f8a-436c-a441-bf0c729ab039',
     'Tote bag': '468d75b6-2432-44ee-a82c-7c2a4a7b3c47',
     'Wrist band': '6275a54a-c597-4f7c-9efd-4b3213727b0b',
+    'Sticker Card': '4026d40b-e0bc-4a40-829a-a87bad8a0774',
   } },
   // How excited are you to join Lead CS 13.0?
   excitement: { question: 'e7950181-a445-45a2-8637-28cffc01e826', options: {
