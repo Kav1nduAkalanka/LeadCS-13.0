@@ -58,7 +58,7 @@ export const SITE = {
   ],
 };
 
-/** What the large Register buttons say; the one in the menu always says Register. Registration is opened and closed in shared/registration.js. */
+/** What the large Register buttons say. The one in the menu is only there while registration is open. Registration is opened and closed in shared/registration.js. */
 export const REGISTER = registration.open ? { long: 'Register now', wide: undefined } : { long: 'Registration opens soon', wide: '' };
 
 /** false: the merch page only shows shadows and says that it is coming soon. true: the pieces, sizes, prices and the bag. */

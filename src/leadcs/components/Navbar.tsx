@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { registration } from '../../../shared/registration.js';
 import { NAV, PAGES, SITE, REGISTER } from '../data';
 import { isMusicOn, pauseMusic, welcomeMusic } from '../lib/audio';
 import { scrollToTarget } from '../lib/motion';
@@ -150,9 +151,12 @@ export default function Navbar({ currentPage = 'home', children }: { currentPage
               })}
             </div>
 
-            <a href={SITE.registerUrl} className="hero-gold hero-gold--small nav-join">
-              <GoldFace>Register</GoldFace>
-            </a>
+            {/* a sign that leads nowhere yet has no place in the menu */}
+            {registration.open && (
+              <a href={SITE.registerUrl} className="hero-gold hero-gold--small nav-join">
+                <GoldFace>Register</GoldFace>
+              </a>
+            )}
 
             {children}
 
