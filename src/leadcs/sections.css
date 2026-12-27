@@ -1708,8 +1708,40 @@
   max-width: 46vw;
   pointer-events: none;
 }
-.tower__words .stone-btn {
+.tower__go {
   pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: clamp(18px, 3.4svh, 34px);
+  font-family: var(--font-monument);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  color: #ffdc93;
+  text-shadow: 0 1px 10px rgba(10, 4, 2, 0.9);
+}
+.tower__go span {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  color: #3a1d05;
+  background: var(--leaf) center / 200px;
+  box-shadow: 0 0 0 3px #1b0f06, 0 0 0 4.5px #e0a640, 0 0 34px rgba(255, 176, 60, 0.6);
+  animation: tower-go 1.9s ease-in-out infinite;
+}
+.tower__go:hover span {
+  filter: brightness(1.14);
+}
+.tower__go:focus-visible {
+  outline: 2px solid #ffd98a;
+  outline-offset: 8px;
+}
+@keyframes tower-go {
+  50% {
+    transform: translateY(9px);
+  }
 }
 .tower__title {
   font-family: var(--font-monument);
@@ -2168,12 +2200,25 @@
 }
 @media (max-aspect-ratio: 1/1) {
   .tower__words {
-    inset: auto var(--pad) clamp(28px, 6svh, 60px);
+    inset: auto var(--pad) calc(var(--under) + clamp(16px, 2.8svh, 40px));
     top: auto;
     translate: none;
     align-items: center;
+    gap: clamp(10px, 2svh, 20px);
     max-width: none;
     text-align: center;
+  }
+  .tower__go {
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 0;
+  }
+  .tower__go span {
+    width: 52px;
+    height: 52px;
+  }
+  .tower__words p {
+    max-width: 38ch;
   }
   .tower__title {
     font-size: 12.4vw;
@@ -2185,7 +2230,7 @@
   }
   /* one row that slides sideways, along the foot of the screen */
   .tower__rail {
-    inset: auto 0 calc(8px + env(safe-area-inset-bottom));
+    inset: auto 0 calc(8px + var(--under) + env(safe-area-inset-bottom));
     top: auto;
     translate: none;
     text-align: center;
@@ -2216,7 +2261,7 @@
     margin: 0;
   }
   .tower__turn {
-    bottom: calc(116px + env(safe-area-inset-bottom));
+    bottom: calc(116px + var(--under) + env(safe-area-inset-bottom));
     justify-content: space-between;
     gap: 10px;
     padding: 0 var(--pad);

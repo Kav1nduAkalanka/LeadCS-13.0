@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import gsap from 'gsap';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CHAPTERS, FLOORS, SCREENS, SCROLL, askTiles, loadGallery, placeOf, screenOf } from '../../gallery';
 import { getLenis, isFinePointer, scrollToTarget } from '../../lib/motion';
 import { canRun3D } from '../world/can';
@@ -124,6 +124,13 @@ export default function Gallery() {
   }, [floor]);
 
   const yOf = (screens: number) => ref.current!.getBoundingClientRect().top + window.scrollY + screens * window.innerHeight;
+  /** From the queen up to the first photos, slowly enough to see them fly. */
+  const stepIn = () => {
+    const to = yOf(screenOf(FLOORS[0].sign - 1.6));
+    const lenis = getLenis();
+    if (lenis) lenis.scrollTo(to, { duration: 4, easing: (t) => (1 - Math.cos(Math.PI * t)) / 2 });
+    else scrollToTarget(to);
+  };
   const swap = () => {
     // from the tower to the same part laid out flat; back to the queen always starts with her
     const part = tower && floor > 0 ? floor : 0;
@@ -178,8 +185,12 @@ export default function Gallery() {
             <div data-words className="tower__words">
               <h1 className="tower__title metal-gold">LeadCS 12.0</h1>
               <p>Last year, in 150 photos. The golden queen is made of all of them.</p>
-              <button type="button" className="stone-btn" onClick={swap}>
-                See them side by side
+              {/* scrolling is the way in, and whoever presses this is taken there; the flat view is offered inside the tower */}
+              <button type="button" className="tower__go" onClick={stepIn}>
+                Scroll to step inside
+                <span aria-hidden="true">
+                  <ChevronDown size={30} strokeWidth={2.4} />
+                </span>
               </button>
             </div>
             <nav data-rail aria-label="Parts of the event" className="tower__rail">
